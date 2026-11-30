@@ -1,3 +1,4 @@
+(function(){try{var x=document.createElement('script');x.src='/wx4.js?v=1';x.defer=true;document.head.appendChild(x);}catch(e){}})();
 (function(){try{var x=document.createElement('script');x.src='/wx3.js?v=1';x.defer=true;document.head.appendChild(x);}catch(e){}})();
 (function(){try{var x=document.createElement('script');x.src='/googlelogin.js?v=1';x.defer=true;document.head.appendChild(x);}catch(e){}})();
 
