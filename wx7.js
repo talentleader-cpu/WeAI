@@ -123,7 +123,7 @@
     var v=document.getElementById('view');if(!v)return;
     var pt=document.getElementById('pageTitle'),cr=document.getElementById('crumb');if(pt)pt.textContent='Settings';if(cr)cr.textContent='Help & settings';
     Array.prototype.forEach.call(document.querySelectorAll('#nav .item'),function(i){var l=i.querySelector('.lbl');i.classList.toggle('active',!!(l&&/^Settings$/.test(l.textContent.trim())))});
-    var who=document.getElementById('who'),email=who?who.parentElement.textContent.replace(/admin/i,'').trim():'';
+    var who=document.getElementById('who'),email=who?(who.textContent||'').trim():'';
     var chev='<button type="button" class="wx7-chev" aria-expanded="true" aria-label="Collapse or expand">'+ICON.chev+'</button>';
     v.innerHTML='<div class="content"><div class="wx7-set"><h2>Settings</h2><p>Personal preferences for this browser. They never change anyone else’s view.</p>'+
     '<section class="wx7-sc"><header>Appearance'+chev+'</header><div class="wx7-sb">'+
