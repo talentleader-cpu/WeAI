@@ -105,12 +105,42 @@
       $('#waThread').scrollTop=1e9;
       paintComposer();
     }
-    function paintComposer(){
+    function wxMediaType(f){const m=(f.type||'').toLowerCase(),n=(f.name||'').toLowerCase();
+  if(m==='image/webp'||/\.webp$/.test(n))return{t:'sticker',max:512000,lbl:'500 KB'};
+  if(/^image\/(jpeg|png)$/.test(m))return{t:'image',max:5242880,lbl:'5 MB'};
+  if(/^video\/(mp4|3gpp)$/.test(m))return{t:'video',max:16777216,lbl:'16 MB'};
+  if(/^audio\/(mpeg|mp4|aac|ogg|amr|x-m4a)$/.test(m)||/\.(mp3|m4a|aac|ogg|amr)$/.test(n))return{t:'audio',max:16777216,lbl:'16 MB'};
+  if(/^audio\//.test(m)||/^video\/webm$/.test(m))return{err:'WhatsApp does not accept this audio/video format. Use MP3, M4A, AAC, OGG (opus), AMR or MP4.'};
+  if(/^image\//.test(m))return{err:'Images must be JPG, PNG or WEBP (stickers).'};
+  return{t:'document',max:20971520,lbl:'20 MB'};
+}
+async function wxUpload(f){
+  const ext=((f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,6))||'bin';
+  const id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2);
+  const path='out/'+cur.app.id+'/'+id+'.'+ext;
+  const r=await sb.storage.from('wa-media').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false});
+  if(r.error)throw new Error('Upload failed: '+r.error.message);
+  return path;
+}
+function wxAttach(){
+  const host=$('#waFields');if(!host)return;
+  const w=document.createElement('div');w.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0';
+  w.innerHTML='<button type="button" id="waAtt" style="padding:4px 10px;border:1px solid #1f8a4c;color:#1f8a4c;background:#fff;border-radius:999px;font-size:12px;cursor:pointer">Attach file</button><input type="file" id="waFile" hidden accept="image/jpeg,image/png,image/webp,video/mp4,video/3gpp,audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/amr,.mp3,.m4a,.aac,.ogg,.amr,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"><span id="waAttName" style="font-size:12px;color:#5a6f84;overflow-wrap:anywhere"></span><button type="button" id="waAttX" hidden style="padding:2px 8px;border:1px solid #8a97a3;color:#33414d;background:#fff;border-radius:999px;font-size:12px;cursor:pointer">Remove</button><div style="flex-basis:100%;font-size:11px;color:#6b7c8d">Photos, videos, audio, documents and stickers (WEBP, up to 500 KB). The text above is sent as the caption for photos, videos and documents.</div>';
+  host.appendChild(w);
+  const inp=w.querySelector('#waFile'),nm=w.querySelector('#waAttName'),x=w.querySelector('#waAttX'),er=$('#waErr');
+  w.querySelector('#waAtt').onclick=()=>inp.click();
+  x.onclick=()=>{window.__waFile=null;inp.value='';nm.textContent='';x.hidden=true;};
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const ty=wxMediaType(f);
+    if(ty.err){er.textContent=ty.err;inp.value='';return;}
+    if(f.size>ty.max){er.textContent='File too large for '+ty.t+' (max '+ty.lbl+').';inp.value='';return;}
+    er.textContent='';window.__waFile=f;nm.textContent=f.name+' ('+ty.t+', '+Math.max(1,Math.round(f.size/1024))+' KB)';x.hidden=false;};
+}
+function paintComposer(){window.__waFile=null;
       const tpl=TEMPLATES.map((t,i)=>'<option value="'+i+'">'+e(t.label)+'</option>').join('');
       $('#waComp').innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0"><select id="waMode" style="max-width:100%;padding:7px;border:1px solid #dfe5ec;border-radius:8px;font:inherit;font-size:13px"><option value="template">Approved template</option><option value="text"'+(cur.window?'':' disabled')+'>Free message'+(cur.window?'':' (needs a reply in the last 24 h)')+'</option></select><select id="waTpl" style="flex:1 1 200px;min-width:0;max-width:100%;text-overflow:ellipsis;padding:7px;border:1px solid #dfe5ec;border-radius:8px;font:inherit;font-size:13px">'+tpl+'</select></div><div id="waFields" style="display:flex;flex-direction:column;gap:6px;min-width:0"></div><div id="waErr" style="color:#a03020;font-size:12px;min-height:14px;overflow-wrap:anywhere"></div><div style="display:flex;justify-content:flex-end"><button id="waSend" style="padding:8px 16px;border:none;border-radius:8px;background:#1f8a4c;color:#fff;cursor:pointer;font-size:13px">Send</button></div>';
       const fields=()=>{
         const mode=$('#waMode').value;$('#waTpl').style.display=mode==='template'?'':'none';
-        if(mode==='text'){$('#waFields').innerHTML='<select id="waQuick" style="width:100%;box-sizing:border-box;min-width:0;padding:7px;border:1px solid #dfe5ec;border-radius:8px;font:inherit;font-size:13px"><option value="">Respuestas rápidas…</option>'+QUICK.map((q,i)=>'<option value="'+i+'">'+e(q.label)+'</option>').join('')+'</select><textarea id="waBody" placeholder="Write a message…" style="width:100%;box-sizing:border-box;min-height:70px;padding:9px;border:1px solid #dfe5ec;border-radius:10px;font:inherit;font-size:13px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="waQSave" style="padding:4px 10px;border:1px solid #1f8a4c;color:#1f8a4c;background:#fff;border-radius:999px;font-size:12px;cursor:pointer">Guardar como respuesta rápida</button><button type="button" id="waQDel" style="padding:4px 10px;border:1px solid #8a97a3;color:#33414d;background:#fff;border-radius:999px;font-size:12px;cursor:pointer">Quitar una respuesta rápida</button></div>';wireQuickBtns();const qk=$('#waQuick');qk.onchange=()=>{if(qk.value==='')return;const bd=$('#waBody');bd.value=QUICK[Number(qk.value)].text;qk.value='';bd.focus();};return;}
+        if(mode==='text'){$('#waFields').innerHTML='<select id="waQuick" style="width:100%;box-sizing:border-box;min-width:0;padding:7px;border:1px solid #dfe5ec;border-radius:8px;font:inherit;font-size:13px"><option value="">Respuestas rápidas…</option>'+QUICK.map((q,i)=>'<option value="'+i+'">'+e(q.label)+'</option>').join('')+'</select><textarea id="waBody" placeholder="Write a message…" style="width:100%;box-sizing:border-box;min-height:70px;padding:9px;border:1px solid #dfe5ec;border-radius:10px;font:inherit;font-size:13px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="waQSave" style="padding:4px 10px;border:1px solid #1f8a4c;color:#1f8a4c;background:#fff;border-radius:999px;font-size:12px;cursor:pointer">Guardar como respuesta rápida</button><button type="button" id="waQDel" style="padding:4px 10px;border:1px solid #8a97a3;color:#33414d;background:#fff;border-radius:999px;font-size:12px;cursor:pointer">Quitar una respuesta rápida</button></div>';wireQuickBtns();wxAttach();const qk=$('#waQuick');qk.onchange=()=>{if(qk.value==='')return;const bd=$('#waBody');bd.value=QUICK[Number(qk.value)].text;qk.value='';bd.focus();};return;}
         const t=TEMPLATES[Number($('#waTpl').value)];
         const defs=[cur.firstName||'',(cur.app&&cur.app.positions&&cur.app.positions.title)||'',cur.videoUrl||''];
         $('#waFields').innerHTML='<div style="font-size:12px;color:#5a6f84;line-height:1.4;white-space:normal;overflow-wrap:anywhere;word-break:break-word;background:#f5f8fb;border-radius:8px;padding:8px 10px">'+e(t.preview.replace(/\{(\d)\}/g,function(_,n){return '['+t.params[n-1]+']';}))+'</div>'+t.params.map((p,i)=>'<input data-p="'+i+'" value="'+e(defs[i]||'')+'" placeholder="'+e(p)+'" style="width:100%;box-sizing:border-box;min-width:0;padding:8px;border:1px solid #dfe5ec;border-radius:8px;font:inherit;font-size:13px">').join('');
@@ -120,17 +150,19 @@
         const err=$('#waErr');err.textContent='';
         if(!cur.app){err.textContent='This candidate has no application to link the message to.';return;}
         const mode=$('#waMode').value;let args;
-        if(mode==='text'){const b=($('#waBody').value||'').trim();if(!b){err.textContent='Write a message.';return;}args={p_application_id:cur.app.id,p_kind:'text',p_template:null,p_params:[],p_body:b};}
+        if(mode==='text'){const b=($('#waBody').value||'').trim();if(!b&&!window.__waFile){err.textContent='Write a message or attach a file.';return;}args={p_application_id:cur.app.id,p_kind:'text',p_template:null,p_params:[],p_body:b};}
         else{const t=TEMPLATES[Number($('#waTpl').value)];const vals=[...ov.querySelectorAll('[data-p]')].map(x=>x.value.trim());if(vals.some(v=>!v)){err.textContent='Fill in every field.';return;}args={p_application_id:cur.app.id,p_kind:'template',p_template:t.name,p_params:vals,p_body:null};}
         const btn=$('#waSend');btn.disabled=true;btn.textContent='Sending…';
         try{
-          const q=await sb.rpc('wa_queue_message',args);if(q.error||!(q.data&&q.data.ok))throw new Error((q.error&&q.error.message)||(q.data&&q.data.error)||'could not queue');
+          const mf=(mode==='text')?window.__waFile:null;let q;
+          if(mf){const ty=wxMediaType(mf);const path=await wxUpload(mf);q=await sb.rpc('wa_queue_media',{p_application_id:cur.app.id,p_type:ty.t,p_path:path,p_mime:mf.type||'',p_name:mf.name,p_caption:(ty.t==='audio'||ty.t==='sticker')?'':(args.p_body||'')});}
+          else q=await sb.rpc('wa_queue_message',args);if(q.error||!(q.data&&q.data.ok))throw new Error((q.error&&q.error.message)||(q.data&&q.data.error)||'could not queue');
           const id=q.data.id;
           const d=await sb.rpc('wa_decide',{p_id:id,p_approve:true});if(d.error||!(d.data&&d.data.ok))throw new Error((d.error&&d.error.message)||(d.data&&d.data.error)||'could not approve');
           const s=await sb.functions.invoke('whatsapp-send',{body:{message_id:id}});
           const res=s.data||{};
           if(s.error||!res.ok){err.textContent=(res.error||(s.error&&s.error.message)||'send failed')+' — saved as approved, not sent.';}
-          else if(window.toast)toast('WhatsApp message sent');
+          else{window.__waFile=null;if(window.toast)toast('WhatsApp message sent');}
         }catch(x){err.textContent=String(x.message||x);}
         btn.disabled=false;btn.textContent='Send';
         await paintThread();
