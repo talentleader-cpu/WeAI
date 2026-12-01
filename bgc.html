@@ -1,133 +1,336 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light">
 <title>Background check | Wexpand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#0653A1;--navy:#0f2233;--ink:#33414d;--mut:#6b7a87;--line:#e1e9f0;--bg:#f3f7fb;--ok:#1c7a57;--err:#b23b22}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.wrap{max-width:640px;margin:0 auto;padding:20px 16px 60px}
-.logo{display:block;margin:6px auto 14px;width:150px;height:auto}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
-h1{font-size:21px;line-height:1.3;color:var(--navy);margin:0 0 6px;text-wrap:balance}
-h2{font-size:16px;color:var(--navy);margin:0 0 4px}
-.sub{color:var(--mut);margin:0 0 4px;font-size:14px}
-.step{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:13px;margin-right:8px}
-label{display:block;font-weight:600;font-size:13.5px;color:var(--navy);margin:14px 0 5px}
-input[type=text],textarea{width:100%;padding:11px 12px;border:1px solid #c9d6e1;border-radius:9px;font:inherit;color:var(--navy);background:#fff}
-input[type=text]:focus,textarea:focus{outline:2px solid #9cc1ea;border-color:var(--blue)}
-.letter{background:#fbfdff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-size:14px;line-height:1.65;text-align:justify;margin-top:12px}
-.letter .t{text-align:center;font-weight:700;color:var(--navy);margin:0 0 10px}
-.letter p{margin:0 0 10px}.fill{border-bottom:1.5px solid var(--blue);color:var(--navy);font-weight:700;padding:0 4px;word-break:break-word}
-.sig{border:1.5px dashed #9fb4c6;border-radius:10px;background:#fff;touch-action:none;display:block;width:100%;height:170px;cursor:crosshair}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
-.lnk{background:none;border:0;color:var(--blue);font:inherit;font-size:13px;cursor:pointer;padding:4px 0;text-decoration:underline}
-.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--navy)}.chk input{width:20px;height:20px;margin-top:2px;flex:none}
-.file{border:1.5px dashed #9fb4c6;border-radius:10px;padding:12px 14px;background:#fbfdff}
-.file input{font:inherit;font-size:13.5px;width:100%}.file .ok{color:var(--ok);font-size:13px;margin-top:4px;display:none}
-.hint{font-size:13px;color:var(--mut);margin:4px 0 0}
-.info{background:#eef7f1;border:1px solid #cfe6d8;border-radius:10px;padding:11px 14px;font-size:13.5px;color:#215a3e;margin:10px 0}
-.map{display:inline-block;margin-top:8px;color:var(--blue);font-weight:600;font-size:13.5px}
-button.go{width:100%;padding:14px;border:0;border-radius:11px;background:var(--blue);color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
-button.go:disabled{opacity:.55;cursor:wait}
-.err{display:none;background:#fdf0ed;border:1px solid #f2c4ba;color:var(--err);padding:11px 14px;border-radius:10px;margin:12px 0;font-size:14px}
-.done{text-align:center;padding:30px 20px}.done .big{font-size:42px;color:var(--ok)}
-.foot{text-align:center;color:#8a97a3;font-size:12px;margin-top:18px}
-</style></head><body><div class="wrap">
-<img class="logo" id="logo" alt="Wexpand" src="">
-<div id="loading" class="card">Cargando...</div>
-<div id="invalid" class="card" style="display:none"><h1>Enlace no válido</h1><p class="sub">Este enlace no existe o venció. Escríbenos respondiendo el correo que recibiste y te ayudamos.</p></div>
-<div id="done" class="card done" style="display:none"><div class="big">&#10003;</div><h1>¡Listo, gracias!</h1><p class="sub" id="doneMsg">Recibimos tu autorización y tus documentos. Tu reclutador ya fue notificado y se pondrá en contacto contigo para coordinar tu examen médico.</p></div>
-<form id="form" style="display:none" autocomplete="off">
- <div class="card"><h1 id="hello">Siguiente paso</h1><p class="sub">Para continuar en el proceso de selección para el puesto de <b id="pos"></b>, completa estos 3 pasos. Te toma unos 5 minutos.</p></div>
+:root{--blue:#0653A1;--deep:#00415E;--navy:#0f2233;--ink:#33414d;--mut:#6b7a87;--line:#e1e9f0;--bg:#f2f6fb;--sky:#e8f1fb;--ok:#1c7a57;--okbg:#e9f7f0;--err:#b23b22;--errbg:#fdeeea;--r:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 "Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;color:var(--navy);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.hero{background:linear-gradient(135deg,#00314a 0%,#00415E 38%,#0653A1 100%);color:#fff;padding:26px 16px 96px;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.06)}
+.hero:before{width:380px;height:380px;right:-120px;top:-170px}
+.hero:after{width:260px;height:260px;left:-90px;bottom:-150px}
+.wrap{max-width:680px;margin:0 auto;position:relative;z-index:1}
+.brand{display:inline-flex;align-items:center;background:#fff;border-radius:14px;padding:8px 16px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.brand img{display:block;height:30px;width:auto}
+.hero h1{color:#fff;font-size:clamp(26px,6.4vw,38px);line-height:1.12;font-weight:800;margin:22px 0 8px}
+.hero p{margin:0;color:rgba(255,255,255,.86);font-size:16px;max-width:520px}
+.hero p b{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;backdrop-filter:blur(4px)}
+.chip svg{width:14px;height:14px;flex:none}
+main{margin-top:-64px;padding:0 16px calc(48px + env(safe-area-inset-bottom,0px));position:relative;z-index:2}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 14px 40px rgba(15,34,51,.09);padding:26px}
+.stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-bottom:14px;padding:16px 18px 14px}
+.st{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;position:relative;font-size:12.5px;font-weight:600;color:var(--mut)}
+.st:not(:last-child):after{content:"";position:absolute;top:17px;left:calc(50% + 24px);right:calc(-50% + 24px);height:3px;border-radius:3px;background:var(--line)}
+.st.done:not(:last-child):after{background:var(--blue)}
+.dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 15px "Bricolage Grotesque",sans-serif;background:#eef3f8;color:var(--mut);border:2px solid var(--line);transition:.25s;position:relative;z-index:1}
+.dot svg{width:18px;height:18px}
+.st.on{color:var(--navy)}
+.st.on .dot{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 5px rgba(6,83,161,.16)}
+.st.done .dot{background:var(--blue);border-color:var(--blue);color:#fff}
+.sec{display:none;animation:in .35s ease both}
+.sec.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin:0 0 6px}
+h2{font-size:24px;line-height:1.2;font-weight:700}
+.sub{color:var(--mut);margin:6px 0 20px;font-size:14.5px}
+label{display:block;font-weight:600;font-size:13.5px;color:var(--navy);margin:16px 0 6px}
+.input,textarea{width:100%;font:inherit;font-size:16px;color:var(--navy);background:#fbfdff;border:1.5px solid #d3dee9;border-radius:12px;padding:13px 14px;outline:none;transition:.15s;min-height:50px}
+textarea{min-height:104px;resize:vertical}
+.input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(6,83,161,.13);background:#fff}
+.input.bad,textarea.bad{border-color:var(--err);box-shadow:0 0 0 4px rgba(178,59,34,.1)}
+.input.good{border-color:#46a37e}
+.hint{font-size:12.5px;color:var(--mut);margin-top:5px;min-height:18px}
+.hint.err{color:var(--err)}.hint.ok{color:var(--ok)}
+.letter{margin:20px 0 4px;background:#fffefb;border:1px solid #ece6d6;border-radius:14px;padding:20px 20px 16px;font:14px/1.7 Georgia,"Times New Roman",serif;color:#2b2b2b;max-height:300px;overflow:auto;position:relative}
+.letter p{margin:0 0 11px}
+.letter .t{font-weight:700;text-align:center;font-size:15.5px;margin-bottom:14px}
+.fill{border-bottom:1.5px solid #8aa3bd;padding:0 4px;font-weight:700;color:var(--blue);white-space:nowrap}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px;border:1.5px solid #d3dee9;border-radius:12px;background:#fbfdff;cursor:pointer;font-weight:500}
+.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue);flex:none}
+.check.bad{border-color:var(--err);background:var(--errbg)}
+.sigbox{position:relative;border:1.5px dashed #9db4cb;border-radius:14px;background:#fbfdff;overflow:hidden}
+.sigbox.bad{border-color:var(--err);background:var(--errbg)}
+canvas{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair}
+.sigph{position:absolute;inset:0;display:grid;place-items:center;color:#9aaab8;font-size:14px;pointer-events:none;text-align:center;padding:0 20px}
+.sigline{position:absolute;left:18px;right:18px;bottom:40px;border-bottom:1.5px solid #cdd9e5;pointer-events:none}
+.sigtools{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.link{background:none;border:0;color:var(--blue);font:600 13.5px inherit;cursor:pointer;padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
+.drop{display:block;position:relative;border:2px dashed #9db4cb;background:#f8fbff;border-radius:16px;padding:26px 18px;text-align:center;cursor:pointer;transition:.18s;margin:0}
+.drop:hover,.drop.over{border-color:var(--blue);background:var(--sky)}
+.drop.bad{border-color:var(--err);background:var(--errbg)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;font-size:0}
+.drop .ic{width:46px;height:46px;border-radius:14px;background:var(--sky);color:var(--blue);display:grid;place-items:center;margin:0 auto 10px}
+.drop .ic svg{width:24px;height:24px}
+.drop b{display:block;color:var(--navy);font-size:15.5px}
+.drop span{font-size:13px;color:var(--mut)}
+.file{display:none;align-items:center;gap:14px;border:1.5px solid #bfe2d1;background:var(--okbg);border-radius:16px;padding:12px 14px}
+.file.on{display:flex}
+.file .th{width:56px;height:56px;border-radius:10px;background:#fff center/cover no-repeat;border:1px solid #cfe7da;display:grid;place-items:center;color:var(--ok);flex:none;font-weight:800;font-size:12px}
+.file .nm{min-width:0;flex:1}
+.file .nm b{display:block;color:var(--navy);font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .nm span{font-size:12.5px;color:var(--ok);font-weight:600}
+.docs{display:grid;gap:18px}
+.docs h3{font-size:16px;margin-bottom:8px}
+.info{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:2px 0 4px}
+.tile{display:flex;gap:11px;align-items:flex-start;background:var(--sky);border-radius:14px;padding:13px 14px}
+.tile svg{width:22px;height:22px;color:var(--blue);flex:none;margin-top:1px}
+.tile b{display:block;color:var(--navy);font-size:14px;line-height:1.3}
+.tile span{font-size:12.5px;color:var(--mut);line-height:1.4;display:block;margin-top:2px}
+.maps{display:inline-flex;align-items:center;gap:8px;margin-top:14px;text-decoration:none;color:var(--blue);font-weight:700;font-size:14px;background:#fff;border:1.5px solid #c9daed;padding:10px 16px;border-radius:12px}
+.maps:hover{background:var(--sky)}
+.sum{margin-top:20px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;font-size:14px;border-bottom:1px solid var(--line)}
+.sum div:last-child{border-bottom:0}
+.sum span{color:var(--mut);flex:none}.sum b{color:var(--navy);text-align:right;overflow-wrap:anywhere}
+.nav{display:flex;gap:12px;margin-top:26px}
+.btn{flex:1;min-height:54px;border:0;border-radius:14px;font:700 16px "Instrument Sans",sans-serif;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.btn.pri{background:linear-gradient(135deg,#0653A1,#0a6bd0);color:#fff;box-shadow:0 8px 20px rgba(6,83,161,.28)}
+.btn.pri:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(6,83,161,.34)}
+.btn.sec2{flex:0 0 auto;padding:0 22px;background:#eef3f8;color:var(--ink)}
+.btn[disabled]{opacity:.65;cursor:wait;transform:none}
+.btn svg{width:18px;height:18px}
+.msg{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--errbg);color:var(--err);font-weight:600;font-size:14px;display:none}
+.msg.on{display:block}
+.center{text-align:center}
+.big{width:84px;height:84px;border-radius:50%;background:var(--okbg);color:var(--ok);display:grid;place-items:center;margin:4px auto 16px;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.big svg{width:44px;height:44px}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.tl{text-align:left;margin:22px 0 4px;display:grid;gap:14px}
+.tl div{display:flex;gap:14px;align-items:flex-start}
+.tl i{font:800 14px "Bricolage Grotesque",sans-serif;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none;font-style:normal}
+.tl b{color:var(--navy);display:block}.tl span{font-size:13.5px;color:var(--mut)}
+.foot{max-width:680px;margin:18px auto 0;text-align:center;color:#7d8c99;font-size:12.5px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.foot svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+.load{display:grid;place-items:center;padding:50px 0;color:var(--mut)}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid #dce7f3;border-top-color:var(--blue);animation:sp .8s linear infinite;margin-bottom:12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:560px){.card{padding:20px 18px}.info{grid-template-columns:1fr}.hero{padding-bottom:88px}.st{font-size:11.5px}.btn.sec2{padding:0 16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<header class="hero"><div class="wrap">
+ <div class="brand"><img id="logo" alt="Wexpand"></div>
+ <h1 id="hello">Estás a un paso de avanzar</h1>
+ <p id="heroSub">Completa tu background check y tu examen médico en unos minutos.</p>
+ <div class="chips">
+  <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Unos 5 minutos</span>
+  <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Información confidencial</span>
+  <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Examen pagado por Wexpand</span>
+ </div>
+</div></header>
 
- <div class="card"><h2><span class="step">1</span>Autorización de background check</h2>
-  <p class="sub">Lee la carta, escribe tus datos y firma.</p>
-  <label for="name">Nombre completo</label><input id="name" type="text" placeholder="Como aparece en tu identificación" autocomplete="name">
-  <label for="curp">CURP</label><input id="curp" type="text" maxlength="18" placeholder="18 caracteres" style="text-transform:uppercase" autocapitalize="characters" spellcheck="false">
-  <div class="letter"><p style="text-align:right">Fecha: <span class="fill" id="fdate"></span></p>
-   <p class="t">Carta de autorización para revisión de antecedentes</p>
-   <p>A quien corresponda.</p>
-   <p>Yo <span class="fill" id="lname">________________</span> con Clave Única de Registro Público (CURP) <span class="fill" id="lcurp">________________</span> por medio de la presente, doy mi consentimiento para que DCM ADMINISTRATIVE PARTNER SC realice un chequeo de antecedentes como parte del proceso de selección para el puesto de <b id="lpos"></b>.</p>
-   <p>Entiendo que este chequeo de antecedentes puede incluir, pero no limitarse a, verificación de empleo, verificación de referencias personales, verificación de historial educativo, historial crediticio y revisión de antecedentes penales.</p>
-   <p>Autorizo a DCM ADMINISTRATIVE PARTNER SC y a cualquier agencia de investigación contratada por ellos a recopilar y revisar la información necesaria para llevar a cabo este chequeo de antecedentes.</p>
-   <p>Entiendo que la información obtenida será utilizada únicamente con el propósito de evaluar mi idoneidad para el puesto de trabajo y será tratada de manera confidencial.</p>
-   <p style="text-align:center;margin-bottom:0">Atentamente,</p></div>
-  <label>Firma (dibuja con tu dedo o mouse)</label>
-  <canvas id="sig" class="sig"></canvas>
-  <div class="row"><span class="hint" id="sigState">Aún sin firma</span><button type="button" class="lnk" id="clr">Borrar firma</button></div>
-  <div class="chk"><input type="checkbox" id="consent"><label for="consent" style="margin:0;font-weight:400">Acepto y autorizo la revisión de antecedentes descrita en esta carta. Entiendo que mi firma electrónica, nombre, CURP, fecha y hora quedan registrados como evidencia de mi consentimiento.</label></div>
+<main><div class="wrap">
+ <div id="loading" class="card load"><div class="spin"></div>Preparando tu formulario…</div>
+
+ <div id="invalid" class="card center" style="display:none"><h2>Este enlace no es válido</h2><p class="sub" style="margin-bottom:0">El enlace no existe o venció. Respóndenos el correo que recibiste y con gusto te ayudamos.</p></div>
+
+ <div id="done" class="card center" style="display:none">
+  <div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+  <h2>¡Listo, gracias!</h2>
+  <p class="sub" id="doneMsg" style="margin-bottom:0">Recibimos tu autorización y tus documentos.</p>
+  <div class="tl">
+   <div><i>1</i><p style="margin:0"><b>Tu reclutador ya fue notificado</b><span>Revisará tu información y se pondrá en contacto contigo.</span></p></div>
+   <div><i>2</i><p style="margin:0"><b>Recibirás tu ficha médica</b><span>Te la enviaremos por correo y por WhatsApp para que la presentes en la sucursal.</span></p></div>
+   <div><i>3</i><p style="margin:0"><b>Acude a tu examen</b><span>Es solo de orina, sin ayuno, de 6:00 a.m. a 12:00 p.m.</span></p></div>
+  </div>
  </div>
 
- <div class="card"><h2><span class="step">2</span>Tus documentos</h2>
-  <p class="sub">Adjunta una foto clara o PDF (máx. 6 MB cada uno).</p>
-  <label>INE (identificación oficial)</label><div class="file"><input id="ine" type="file" accept="image/*,application/pdf"><div class="ok" id="ineOk"></div></div>
-  <label>CURP (documento oficial)</label><div class="file"><input id="curpdoc" type="file" accept="image/*,application/pdf"><div class="ok" id="curpOk"></div></div>
- </div>
+ <div id="app" style="display:none">
+  <div class="card stepper" id="stepper">
+   <div class="st on" data-s="1"><div class="dot"><span>1</span></div>Autorización</div>
+   <div class="st" data-s="2"><div class="dot"><span>2</span></div>Documentos</div>
+   <div class="st" data-s="3"><div class="dot"><span>3</span></div>Examen médico</div>
+  </div>
 
- <div class="card"><h2><span class="step">3</span>Examen médico en Salud Digna</h2>
-  <div class="info"><b>El examen es únicamente de orina</b>, por lo que <b>no necesitas ir en ayunas</b>. Horario de atención: <b>6:00 a.m. a 12:00 p.m.</b><br><b>El pago corre por cuenta de Wexpand.</b> Te haremos llegar por correo y por WhatsApp tu <b>ficha médica</b>, que solo tendrás que presentar el día que vayas a realizar el examen.</div>
-  <p class="sub">Busca la sucursal de Salud Digna más cercana a tu casa en Google Maps, cópiala y pégala aquí (enlace o dirección).</p>
-  <a class="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/Salud+Digna">Abrir Google Maps: Salud Digna &rarr;</a>
-  <label for="clinic">Sucursal elegida</label><textarea id="clinic" rows="3" placeholder="Ej. Salud Digna Insurgentes, Av. Insurgentes Sur 123, CDMX, o pega el enlace de Google Maps"></textarea>
- </div>
+  <form id="form" class="card" autocomplete="off" novalidate>
+   <section class="sec on" data-s="1">
+    <p class="kicker">Paso 1 de 3</p><h2>Autorización de background check</h2>
+    <p class="sub">Escribe tus datos, lee la carta y firma con el dedo o el mouse.</p>
+    <label for="name">Nombre completo</label>
+    <input class="input" id="name" type="text" placeholder="Como aparece en tu identificación" autocomplete="name">
+    <div class="hint" id="nameH"></div>
+    <label for="curp">CURP</label>
+    <input class="input" id="curp" type="text" maxlength="18" placeholder="18 caracteres" style="text-transform:uppercase;letter-spacing:.06em" autocapitalize="characters" spellcheck="false" autocomplete="off">
+    <div class="hint" id="curpH">Lo encuentras en tu acta de nacimiento o en gob.mx/curp.</div>
+    <div class="letter" id="letter">
+     <p style="text-align:right">Fecha: <span class="fill" id="fdate"></span></p>
+     <p class="t">Carta de autorización para revisión de antecedentes</p>
+     <p>A quien corresponda.</p>
+     <p>Yo <span class="fill" id="lname">________________</span> con Clave Única de Registro Público (CURP) <span class="fill" id="lcurp">________________</span> por medio de la presente, doy mi consentimiento para que DCM ADMINISTRATIVE PARTNER SC realice un chequeo de antecedentes como parte del proceso de selección para el puesto de <b id="lpos"></b>.</p>
+     <p>Entiendo que este chequeo de antecedentes puede incluir, pero no limitarse a, verificación de empleo, verificación de referencias personales, verificación de historial educativo, historial crediticio y revisión de antecedentes penales.</p>
+     <p>Autorizo a DCM ADMINISTRATIVE PARTNER SC y a cualquier agencia de investigación contratada por ellos a recopilar y revisar la información necesaria para llevar a cabo este chequeo de antecedentes.</p>
+     <p>Entiendo que la información obtenida será utilizada únicamente con el propósito de evaluar mi idoneidad para el puesto de trabajo y será tratada de manera confidencial.</p>
+     <p style="text-align:center;margin-bottom:0">Atentamente,</p>
+    </div>
+    <label class="check" id="consentBox"><input type="checkbox" id="consent"><span>He leído la carta y <b>autorizo</b> la revisión de mis antecedentes.</span></label>
+    <label style="margin-top:20px">Tu firma</label>
+    <div class="sigbox" id="sigBox"><canvas id="sig" width="900" height="300"></canvas><div class="sigline"></div><div class="sigph" id="sigPh">Firma aquí</div></div>
+    <div class="sigtools"><span class="hint" id="sigH" style="margin:0">Dibuja tu firma dentro del recuadro.</span><button type="button" class="link" id="sigClear">Borrar firma</button></div>
+   </section>
 
- <div class="err" id="err"></div>
- <button class="go" id="send" type="submit">Firmar y enviar</button>
- <p class="foot">Tus datos se usan solo para este proceso de selección y se tratan de forma confidencial.<br>&copy; Wexpand</p>
-</form>
-</div>
+   <section class="sec" data-s="2">
+    <p class="kicker">Paso 2 de 3</p><h2>Adjunta tus documentos</h2>
+    <p class="sub">Una foto clara o un PDF de cada uno. Verifica que se lean bien los datos.</p>
+    <div class="docs">
+     <div><h3>INE (por ambos lados si es posible)</h3>
+      <label class="drop" id="dropIne" data-k="ine"><input type="file" accept="image/*,application/pdf,.pdf"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div><b>Toca para subir tu INE</b><span>Foto, captura o PDF · hasta 6 MB</span></label>
+      <div class="file" id="fileIne"><div class="th"></div><div class="nm"><b></b><span></span></div><button type="button" class="link" data-rm="ine">Cambiar</button></div>
+     </div>
+     <div><h3>CURP (documento)</h3>
+      <label class="drop" id="dropCurp" data-k="curp"><input type="file" accept="image/*,application/pdf,.pdf"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div><b>Toca para subir tu CURP</b><span>Foto, captura o PDF · hasta 6 MB</span></label>
+      <div class="file" id="fileCurp"><div class="th"></div><div class="nm"><b></b><span></span></div><button type="button" class="link" data-rm="curp">Cambiar</button></div>
+     </div>
+    </div>
+    <div class="hint err" id="docH" style="margin-top:12px"></div>
+   </section>
+
+   <section class="sec" data-s="3">
+    <p class="kicker">Paso 3 de 3</p><h2>Tu examen médico</h2>
+    <p class="sub">Elige la sucursal de Salud Digna que te quede más cerca de casa.</p>
+    <div class="info">
+     <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><p style="margin:0"><b>Solo examen de orina</b><span>Rápido y sencillo.</span></p></div>
+     <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a3 3 0 0 1 0 6h-1M4 8h14v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/></svg><p style="margin:0"><b>No necesitas ayuno</b><span>Come con normalidad.</span></p></div>
+     <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><p style="margin:0"><b>6:00 a.m. a 12:00 p.m.</b><span>Acude en este horario.</span></p></div>
+     <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><p style="margin:0"><b>Lo paga Wexpand</b><span>Sin costo para ti.</span></p></div>
+    </div>
+    <a class="maps" target="_blank" rel="noopener" href="https://www.google.com/maps/search/Salud+Digna"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Buscar sucursales en Google Maps</a>
+    <label for="clinic">Sucursal elegida</label>
+    <textarea id="clinic" placeholder="Pega aquí el enlace de Google Maps o escribe la dirección de la sucursal"></textarea>
+    <div class="hint" id="clinicH">Después te enviaremos tu ficha médica por correo y por WhatsApp.</div>
+    <div class="sum" id="sum"></div>
+   </section>
+
+   <div class="msg" id="msg" role="alert"></div>
+   <div class="nav"><button type="button" class="btn sec2" id="back" style="display:none">Atrás</button><button type="button" class="btn pri" id="next">Continuar</button></div>
+  </form>
+ </div>
+ <div class="foot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Tus datos se usan solo para tu proceso de selección y se tratan de forma confidencial.</span><span>&copy; Wexpand &middot; Talent without borders</span></div>
+</div></main>
+
 <script>
 (function(){
 var API="https://eabnfggpviymtrhvnimn.supabase.co/functions/v1/bgc-portal";
 var T=(new URLSearchParams(location.search)).get("t")||"";
 var $=function(i){return document.getElementById(i)};
-$("logo").src=API+"?logo=1";
+var CURP_RE=/^[A-Z]{4}\d{6}[HMX][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\d$/;
 var months=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 var d=new Date();$("fdate").textContent=d.getDate()+" de "+months[d.getMonth()]+" de "+d.getFullYear();
-function show(id){["loading","invalid","done","form"].forEach(function(x){$(x).style.display=(x===id)?"block":"none"})}
+$("logo").src=API+"?logo=1";
+var step=1,files={ine:null,curp:null},inked=false,posTitle="",firstName="";
+function show(id){["loading","invalid","done","app"].forEach(function(x){$(x).style.display=(x===id)?"block":"none"})}
+function nice(s){s=String(s||"").trim().split(/\s+/)[0]||"";return s?s.charAt(0).toUpperCase()+s.slice(1).toLowerCase():""}
+function doneView(msg){if(msg)$("doneMsg").textContent=msg;$("hello").textContent=(firstName?firstName+", ":"")+"¡todo listo!";$("heroSub").textContent="Ya recibimos tu información.";show("done");window.scrollTo({top:0,behavior:"smooth"})}
 if(!T){show("invalid")}else{
  fetch(API+"?t="+encodeURIComponent(T)).then(function(r){return r.json()}).then(function(j){
   if(!j.ok){show("invalid");return}
-  if(j.completed){show("done");$("doneMsg").textContent="Ya recibimos tu autorización y tus documentos. Tu reclutador se pondrá en contacto contigo.";return}
-  $("hello").textContent="Hola"+(j.first_name?" "+j.first_name:"")+", seguimos adelante";
-  $("pos").textContent=j.position;$("lpos").textContent=j.position;
-  if(j.candidate_name&&!$("name").value){$("name").value=j.candidate_name}
-  $("lname").textContent=$("name").value||"________________";
-  show("form");sizeCanvas();
+  firstName=nice(j.first_name||j.candidate_name);posTitle=j.position||"";
+  if(j.completed){doneView("Ya recibimos tu autorización y tus documentos. Tu reclutador se pondrá en contacto contigo para coordinar tu examen médico.");return}
+  $("hello").textContent=firstName?("Hola "+firstName+", estás a un paso"):"Estás a un paso de avanzar";
+  $("heroSub").innerHTML="Para continuar en tu proceso para <b>"+esc(posTitle)+"</b>, completa estos 3 pasos.";
+  $("lpos").textContent=posTitle;
+  show("app");
  }).catch(function(){show("invalid")});
 }
-$("name").addEventListener("input",function(){$("lname").textContent=this.value.trim()||"________________"});
-$("curp").addEventListener("input",function(){this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,"");$("lcurp").textContent=this.value||"________________"});
-var cv=$("sig"),ctx=cv.getContext("2d"),drawing=false,hasSig=false;
-function sizeCanvas(){var r=cv.getBoundingClientRect();if(!r.width)return;var s=window.devicePixelRatio||1;cv.width=Math.round(r.width*s);cv.height=Math.round(r.height*s);ctx.setTransform(s,0,0,s,0,0);ctx.lineWidth=2.4;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#0f2233";hasSig=false;$("sigState").textContent="Aún sin firma"}
-function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-cv.addEventListener("pointerdown",function(e){drawing=true;cv.setPointerCapture(e.pointerId);var p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.1,p.y+.1);ctx.stroke();hasSig=true;$("sigState").textContent="Firma capturada";e.preventDefault()});
-cv.addEventListener("pointermove",function(e){if(!drawing)return;var p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();e.preventDefault()});
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+$("name").addEventListener("input",function(){$("lname").textContent=this.value.trim()||"________________";this.classList.remove("bad");$("nameH").textContent=""});
+$("curp").addEventListener("input",function(){
+ var v=this.value.toUpperCase().replace(/[^A-Z0-9]/g,"");this.value=v;$("lcurp").textContent=v||"________________";
+ var h=$("curpH");this.classList.remove("bad","good");h.className="hint";
+ if(v.length===18){if(CURP_RE.test(v)){this.classList.add("good");h.textContent="CURP con formato válido";h.className="hint ok"}else{this.classList.add("bad");h.textContent="El formato no es válido. Revisa cada carácter.";h.className="hint err"}}
+ else h.textContent=v.length?v.length+" de 18 caracteres":"Lo encuentras en tu acta de nacimiento o en gob.mx/curp."});
+$("consent").addEventListener("change",function(){$("consentBox").classList.remove("bad")});
+$("clinic").addEventListener("input",function(){this.classList.remove("bad")});
+
+var cv=$("sig"),cx=cv.getContext("2d"),drawing=false,lx=0,ly=0;
+cx.lineWidth=4.5;cx.lineCap="round";cx.lineJoin="round";cx.strokeStyle="#0f2233";
+function pt(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
+cv.addEventListener("pointerdown",function(e){e.preventDefault();cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);drawing=true;var p=pt(e);lx=p.x;ly=p.y;cx.beginPath();cx.arc(lx,ly,2.2,0,6.283);cx.fillStyle="#0f2233";cx.fill();mark()});
+cv.addEventListener("pointermove",function(e){if(!drawing)return;e.preventDefault();var p=pt(e);cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(p.x,p.y);cx.stroke();lx=p.x;ly=p.y});
 ["pointerup","pointercancel","pointerleave"].forEach(function(n){cv.addEventListener(n,function(){drawing=false})});
-$("clr").addEventListener("click",sizeCanvas);
-function readFile(inp){return new Promise(function(res,rej){var f=inp.files[0];if(!f){rej("Falta adjuntar el archivo.");return}
- if(f.size>25*1024*1024){rej("El archivo es demasiado grande.");return}
- if(f.type==="application/pdf"){if(f.size>6*1024*1024){rej("El PDF pesa más de 6 MB.");return}var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.onerror=function(){rej("No se pudo leer el archivo.")};fr.readAsDataURL(f);return}
- if(!/^image\//.test(f.type)){rej("Usa PDF, JPG o PNG.");return}
- var url=URL.createObjectURL(f),im=new Image();im.onload=function(){var m=1800,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.85))};
- im.onerror=function(){rej("No se pudo leer la imagen (prueba con JPG o PDF).")};im.src=url})}
-[["ine","ineOk"],["curpdoc","curpOk"]].forEach(function(p){$(p[0]).addEventListener("change",function(){var f=this.files[0];var o=$(p[1]);if(f){o.style.display="block";o.textContent="✓ "+f.name}else{o.style.display="none"}})});
-function err(m){var e=$("err");e.textContent=m;e.style.display="block";e.scrollIntoView({behavior:"smooth",block:"center"})}
-$("form").addEventListener("submit",function(ev){ev.preventDefault();$("err").style.display="none";
- var name=$("name").value.trim(),curp=$("curp").value.trim().toUpperCase(),clinic=$("clinic").value.trim();
- if(name.length<5)return err("Escribe tu nombre completo.");
- if(!/^[A-Z]{4}\d{6}[HMX][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\d$/.test(curp))return err("Revisa tu CURP: debe tener 18 caracteres con el formato oficial.");
- if(!hasSig)return err("Dibuja tu firma en el recuadro.");
- if(!$("consent").checked)return err("Marca la casilla de autorización.");
- if(!$("ine").files[0])return err("Adjunta tu INE.");
- if(!$("curpdoc").files[0])return err("Adjunta tu CURP.");
- if(clinic.length<5)return err("Pega la sucursal de Salud Digna que elegiste.");
- var btn=$("send");btn.disabled=true;btn.textContent="Enviando...";
- Promise.all([readFile($("ine")),readFile($("curpdoc"))]).then(function(f){
-  return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:T,full_name:name,curp:curp,consent:true,signature:cv.toDataURL("image/png"),clinic_text:clinic,ine:{b64:f[0]},curp_doc:{b64:f[1]}})}).then(function(r){return r.json()})
- }).then(function(j){if(j&&j.ok){show("done");window.scrollTo(0,0)}else{err((j&&j.message)||"No se pudo enviar. Intenta de nuevo.");btn.disabled=false;btn.textContent="Firmar y enviar"}})
- .catch(function(m){err(typeof m==="string"?m:"Error de conexión. Intenta de nuevo.");btn.disabled=false;btn.textContent="Firmar y enviar"});
-});
-window.addEventListener("resize",function(){if(!hasSig&&$("form").style.display==="block")sizeCanvas()});
+function mark(){if(!inked){inked=true;$("sigPh").style.display="none";$("sigBox").classList.remove("bad");$("sigH").textContent="Firma capturada"}}
+$("sigClear").addEventListener("click",function(){cx.clearRect(0,0,cv.width,cv.height);inked=false;$("sigPh").style.display="grid";$("sigH").textContent="Dibuja tu firma dentro del recuadro."});
+
+function fmt(n){return n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
+function setFile(k,obj){
+ files[k]=obj;var tile=$(k==="ine"?"fileIne":"fileCurp"),drop=$(k==="ine"?"dropIne":"dropCurp");
+ if(obj){drop.style.display="none";tile.classList.add("on");var th=tile.querySelector(".th");
+  if(obj.thumb){th.style.backgroundImage="url("+obj.thumb+")";th.textContent=""}else{th.style.backgroundImage="none";th.textContent="PDF"}
+  tile.querySelector("b").textContent=obj.name;tile.querySelector(".nm span").textContent="Listo · "+fmt(obj.size)}
+ else{tile.classList.remove("on");drop.style.display="block";drop.querySelector("input").value=""}
+ $("docH").textContent="";drop.classList.remove("bad")}
+document.querySelectorAll("[data-rm]").forEach(function(b){b.addEventListener("click",function(){setFile(b.getAttribute("data-rm"),null)})});
+function readAs(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(file)})}
+function shrink(file){return new Promise(function(res,rej){
+ var url=URL.createObjectURL(file),im=new Image();
+ im.onload=function(){var m=2200,w=im.naturalWidth,h=im.naturalHeight,s=Math.min(1,m/Math.max(w,h));var c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);
+  var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.86))};
+ im.onerror=function(){URL.revokeObjectURL(url);rej(new Error("img"))};im.src=url})}
+function handle(k,file){
+ var h=$("docH");h.textContent="";
+ if(!file)return;
+ var isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
+ if(isPdf){
+  if(file.size>6*1048576){h.textContent="El PDF pesa más de 6 MB. Sube una foto o un PDF más ligero.";return}
+  readAs(file).then(function(u){setFile(k,{name:file.name,size:file.size,b64:u,thumb:null})}).catch(function(){h.textContent="No pudimos leer el archivo. Intenta de nuevo."});
+ }else{
+  shrink(file).then(function(u){var size=Math.round(u.length*0.75);if(size>6*1048576){h.textContent="La imagen es demasiado pesada. Prueba con otra foto.";return}setFile(k,{name:file.name,size:size,b64:u,thumb:u})})
+  .catch(function(){h.textContent="No pudimos leer la imagen. Usa una foto JPG o PNG, o un PDF."})}}
+["ine","curp"].forEach(function(k){
+ var drop=$(k==="ine"?"dropIne":"dropCurp"),inp=drop.querySelector("input");
+ inp.addEventListener("change",function(){handle(k,inp.files&&inp.files[0])});
+ ["dragenter","dragover"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add("over")})});
+ ["dragleave","drop"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove("over")})});
+ drop.addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)handle(k,f)})});
+
+function err(t){var m=$("msg");m.textContent=t||"";m.classList.toggle("on",!!t)}
+function go(n){
+ step=n;err("");
+ document.querySelectorAll(".sec").forEach(function(s){s.classList.toggle("on",Number(s.getAttribute("data-s"))===n)});
+ document.querySelectorAll(".st").forEach(function(s){var i=Number(s.getAttribute("data-s"));s.classList.toggle("on",i===n);s.classList.toggle("done",i<n);
+  var dot=s.querySelector(".dot");dot.innerHTML=i<n?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>':"<span>"+i+"</span>"});
+ $("back").style.display=n>1?"inline-flex":"none";
+ $("next").innerHTML=n===3?'Enviar mi información <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>':'Continuar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+ if(n===3)summary();
+ $("stepper").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function summary(){
+ var rows=[["Nombre",$("name").value.trim()],["CURP",$("curp").value],["INE",files.ine?files.ine.name:"—"],["Documento CURP",files.curp?files.curp.name:"—"],["Firma","Capturada"]];
+ $("sum").innerHTML=rows.map(function(r){return "<div><span>"+r[0]+"</span><b>"+esc(r[1])+"</b></div>"}).join("")}
+function valid(n){
+ if(n===1){
+  var nm=$("name").value.trim().replace(/\s+/g," ");
+  if(nm.length<5||nm.split(" ").length<2){$("name").classList.add("bad");$("nameH").textContent="Escribe tu nombre completo (nombre y apellidos).";$("nameH").className="hint err";$("name").focus();return false}
+  var cu=$("curp").value.toUpperCase();
+  if(!CURP_RE.test(cu)){$("curp").classList.add("bad");$("curpH").textContent="Escribe tu CURP completo (18 caracteres).";$("curpH").className="hint err";$("curp").focus();return false}
+  if(!$("consent").checked){$("consentBox").classList.add("bad");err("Marca la casilla para autorizar la revisión.");$("consentBox").scrollIntoView({behavior:"smooth",block:"center"});return false}
+  if(!inked){$("sigBox").classList.add("bad");err("Falta tu firma. Dibújala en el recuadro.");$("sigBox").scrollIntoView({behavior:"smooth",block:"center"});return false}
+  return true}
+ if(n===2){
+  if(!files.ine){$("dropIne").classList.add("bad");$("docH").textContent="Falta adjuntar tu INE.";return false}
+  if(!files.curp){$("dropCurp").classList.add("bad");$("docH").textContent="Falta adjuntar el documento de tu CURP.";return false}
+  return true}
+ if(n===3){
+  if($("clinic").value.trim().length<5){$("clinic").classList.add("bad");$("clinicH").textContent="Indica la sucursal: pega el enlace de Google Maps o escribe la dirección.";$("clinicH").className="hint err";$("clinic").focus();return false}
+  return true}
+ return true}
+$("back").addEventListener("click",function(){if(step>1)go(step-1)});
+$("next").addEventListener("click",function(){
+ if(!valid(step))return;
+ if(step<3){go(step+1);return}
+ var btn=$("next");btn.disabled=true;btn.textContent="Enviando…";err("");
+ var body={t:T,full_name:$("name").value.trim().replace(/\s+/g," "),curp:$("curp").value.toUpperCase(),consent:true,signature:cv.toDataURL("image/png"),clinic_text:$("clinic").value.trim(),ine:{b64:files.ine.b64},curp_doc:{b64:files.curp.b64}};
+ fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})}).then(function(o){
+  if(o.j&&o.j.ok){doneView("Recibimos tu autorización y tus documentos.");return}
+  if(o.s===409){doneView("Este formulario ya había sido enviado. Gracias.");return}
+  btn.disabled=false;go(3);err((o.j&&o.j.message)||"No pudimos enviar tu información. Intenta de nuevo.");
+ }).catch(function(){btn.disabled=false;go(3);err("Sin conexión. Revisa tu internet e intenta de nuevo.")})});
+go(1);
 })();
 </script></body></html>
