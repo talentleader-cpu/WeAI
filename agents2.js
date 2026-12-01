@@ -1,3 +1,4 @@
+(function(){try{var x=document.createElement('script');x.src='/wx8.js?v=1';x.defer=true;document.head.appendChild(x);}catch(e){}})();
 (function(){try{var x=document.createElement('script');x.src='/wx7.js?v=1';x.defer=true;document.head.appendChild(x);}catch(e){}})();
 (function(){try{var x=document.createElement('script');x.src='/wx6.js?v=1';x.defer=true;document.head.appendChild(x);}catch(e){}})();
 (function(){try{var x=document.createElement('script');x.src='/wx5.js?v=1';x.defer=true;document.head.appendChild(x);}catch(e){}})();
