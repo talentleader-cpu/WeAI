@@ -145,6 +145,6 @@
     window.scrollTo(0,0)}
   document.addEventListener('click',function(e){var it=e.target.closest&&e.target.closest('#nav .item');if(!it)return;var l=it.querySelector('.lbl');if(l&&/^Settings$/.test(l.textContent.trim())){e.preventDefault();e.stopPropagation();settings()}},true);
 
-  var t=null;function tick(){clearTimeout(t);t=setTimeout(function(){try{clean();fb();sections();roadmap()}catch(e){}},180)}
+  var t=null;function tick(){if(t)return;t=setTimeout(function(){t=null;try{clean()}catch(e){}try{fb()}catch(e){}try{sections()}catch(e){}try{roadmap()}catch(e){}},250)}
   new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});tick();
 })();
