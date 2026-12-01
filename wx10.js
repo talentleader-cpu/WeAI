@@ -14,7 +14,7 @@
   '#wx10-ov .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}'+
   '#wx10-ov .kpi{background:#fff;border:1px solid #e4ecf2;border-radius:16px;padding:14px 16px}'+
   '#wx10-ov .kpi b{display:block;font:700 26px '+HD+';color:#0653A1;letter-spacing:-.02em}#wx10-ov .kpi span{font:600 12px '+BD+';color:#5a6b78}'+
-  '#wx10-ov .card{background:#fff;border:1px solid #e4ecf2;border-radius:18px;padding:16px 18px}'+
+  '#wx10-ov .card{background:#fff;border:1px solid #e4ecf2;border-radius:18px;padding:16px 18px;width:100%;max-width:none;box-sizing:border-box;margin:0;flex:none}#wx10-ov .bd>*{align-self:stretch;max-width:none}#wx10-ov table{table-layout:auto;width:100%}'+
   '#wx10-ov .card h3{margin:0 0 12px;font:800 11.5px '+BD+';letter-spacing:.07em;text-transform:uppercase;color:#0f2233;display:flex;align-items:center;gap:9px}'+
   '#wx10-ov .card h3::before{content:"";width:4px;height:14px;border-radius:2px;background:linear-gradient(#0653A1,#00A0C1)}'+
   '#wx10-ov table{width:100%;border-collapse:collapse;font-size:13px}#wx10-ov th{font:700 10.5px '+MN+';letter-spacing:.06em;text-transform:uppercase;color:#6b7c8a;text-align:left;padding:6px 8px;border-bottom:1px solid #e4ecf2}'+
@@ -92,7 +92,7 @@
   function live(){
     Array.prototype.forEach.call(document.querySelectorAll('.wx7-rc:not([data-wx10])'),function(c){
       var b=c.querySelector('b');if(!b)return;var t=b.textContent||'';var fn=null,desc='';
-      if(/^Technical match/i.test(t)){fn=techMatch;desc='AI match % of each resume against the position, with strengths and gaps. Video evidence is reviewed by the Interview Analyst agent.'}
+      if(/^Technical match/i.test(t)){fn=techMatch;b.textContent='Technical match (resume vs. role)';desc='AI match % of each resume against the position, with strengths and gaps. Video evidence is reviewed by the Interview Analyst agent.'}
       else if(/^Market assistant/i.test(t)){fn=market;desc='Salary expectations by role, what top candidates ask for, and estimated time to close each opening, from your own pipeline.'}
       if(!fn)return;c.setAttribute('data-wx10','1');
       var tag=c.querySelector('.wx7-tag');if(tag){tag.textContent='Live';tag.classList.add('wx10-live')}
