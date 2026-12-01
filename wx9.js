@@ -9,7 +9,7 @@
   var css=
   'html.wx4-night iframe,html.wx4-night embed,html.wx4-night object,html.wx4-night .wxce-prev,html.wx4-night .pwp-docx{filter:'+G+'}'+
   'html.wx4-night .wx4-keep iframe,html.wx4-night .wx7-keep iframe,html.wx4-night .wx4-keep embed,html.wx4-night .wx7-keep embed,html.wx4-night .wx4-keep object,html.wx4-night .wx7-keep object{filter:none}'+
-  '#assistant{width:min(420px,94vw)!important;height:min(640px,calc(100vh - 120px))!important;max-height:none!important;right:24px!important;bottom:92px!important}'+
+  '#assistant{width:min(420px,94vw)!important;height:min(620px,calc(100vh - 140px))!important;max-height:none!important;right:24px!important;bottom:92px!important}'+
   '#assistant.big{width:min(860px,94vw)!important;height:min(86vh,800px)!important}'+
   '#assistant .ah{display:grid!important;grid-template-columns:46px 1fr 36px 36px 36px;grid-template-rows:auto auto;column-gap:8px;row-gap:2px;align-items:center;padding:16px 14px 16px 18px!important}'+
   '#assistant .ah .avatar{grid-column:1;grid-row:1/3;width:42px!important;height:42px!important;padding:6px!important;border-radius:14px!important;background:#fff!important;box-shadow:0 4px 14px rgba(0,20,40,.28)}'+
@@ -20,9 +20,9 @@
   '#assistant .ah>button:hover{background-color:rgba(255,255,255,.28)!important}'+
   '#assistant .ah>button:nth-of-type(1){grid-column:3}#assistant .ah>button:nth-of-type(2){grid-column:4}#assistant .ah>button:nth-of-type(3){grid-column:5}'+
   '#assistant .ah>button svg{width:18px;height:18px;stroke:#fff}'+
-  '#assistant .ah #aExpand,#assistant .ah #aClose{font-size:0!important;background-repeat:no-repeat;background-position:center;background-size:18px}'+
-  '#assistant .ah #aExpand{background-image:'+ICO_EXP+'}#assistant.big .ah #aExpand{background-image:'+ICO_MIN+'}'+
-  '#assistant .ah #aClose{background-image:'+ICO_X+'}'+
+  '#assistant .ah #aExpand,#assistant .ah #aClose{font-size:0!important;background-repeat:no-repeat!important;background-position:center!important;background-size:18px!important}'+
+  '#assistant .ah #aExpand{background-image:'+ICO_EXP+'!important}#assistant.big .ah #aExpand{background-image:'+ICO_MIN+'!important}'+
+  '#assistant .ah #aClose{background-image:'+ICO_X+'!important}'+
   '#aBody{padding:18px 18px 12px!important;scroll-behavior:smooth}'+
   '#aBody .bub{max-width:88%!important;font-size:13.5px!important;line-height:1.55!important}'+
   '#aBody .bub:not(.me){box-shadow:0 2px 8px rgba(15,34,51,.06)!important}'+
