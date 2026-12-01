@@ -33,7 +33,8 @@
   '.wx8-ring b{position:relative;font:800 16px '+HD+';color:#0f2233}'+
   '.wx8-fit{display:flex;align-items:center;gap:14px;padding:12px 14px;background:#f6f9fc;border:1px solid #e4ecf2;border-radius:14px;margin:0 0 8px}'+
   '.wx8-fit span{font:600 13.5px '+BD+';color:#0f2233}.wx8-fit small{display:block;font:500 11.5px '+BD+';color:#5a6b78}';
-  var st=document.createElement('style');st.id='wx8-css';st.textContent=css;document.head.appendChild(st);
+    css+='.wx8-mini{width:38px!important;height:38px!important}.wx8-mini::before{inset:4px!important}.wx8-mini b{font-size:12px!important}';
+var st=document.createElement('style');st.id='wx8-css';st.textContent=css;document.head.appendChild(st);
   var chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   var st8={};try{st8=JSON.parse(localStorage.getItem('wx8-dr')||'{}')}catch(e){}
   function save(){try{localStorage.setItem('wx8-dr',JSON.stringify(st8))}catch(e){}}
@@ -63,6 +64,16 @@
     var v=Math.max(0,Math.min(100,parseInt(num.textContent,10)));
     var r=document.createElement('div');r.className='wx8-ring';r.style.setProperty('--p',v);r.style.setProperty('--rc',v>=70?'#1ea672':v>=45?'#F7A700':'#F07E2E');r.innerHTML='<b>'+v+'</b>';
     var w=document.createElement('div');w.className='wx8-fit';var tt=document.createElement('span');var pos=s.querySelector('b');tt.textContent=pos?pos.textContent:'Predictive fit';var sm=document.createElement('small');sm.textContent='Predictive fit score';tt.appendChild(sm);w.appendChild(r);w.appendChild(tt);s.insertBefore(w,s.firstChild)}
-  var t=null;function tick(){if(t)return;t=setTimeout(function(){t=null;try{fold()}catch(e){}},200)}
-  new MutationObserver(tick).observe(document.getElementById('drawer')||document.body,{childList:true,subtree:true});tick();
+  function cardRings(){
+    Array.prototype.forEach.call(document.querySelectorAll('#view .pcard .p-badgecol .chip'),function(c){
+      if(c.getAttribute('data-wx8'))return;
+      var ti=c.getAttribute('title')||'';if(!/predictive fit/i.test(ti))return;
+      var m=/^\s*(\d{1,3})\s*$/.exec(c.textContent||'');if(!m)return;
+      c.setAttribute('data-wx8','1');var v=Math.min(100,+m[1]);
+      var r=document.createElement('div');r.className='wx8-ring wx8-mini';r.title=ti+': '+v;r.style.setProperty('--p',v);r.style.setProperty('--rc',v>=70?'#1ea672':v>=45?'#F7A700':'#F07E2E');r.innerHTML='<b>'+v+'</b>';
+      c.style.display='none';c.parentNode.insertBefore(r,c)});
+  }
+  var t=null;function tick(){if(t)return;t=setTimeout(function(){t=null;try{fold()}catch(e){}try{cardRings()}catch(e){}},200)}
+  var o=new MutationObserver(tick);var dr=document.getElementById('drawer'),vw=document.getElementById('view');
+  if(dr)o.observe(dr,{childList:true,subtree:true});if(vw)o.observe(vw,{childList:true,subtree:true});tick();
 })();
