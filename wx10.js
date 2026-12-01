@@ -73,13 +73,15 @@
     sb.from('application_match').select('match_pct,summary,computed_at,applications(id,stage,position_id,candidate_id,candidates(full_name,first_name,last_name),positions(title,status))').not('match_pct','is',null).order('match_pct',{ascending:false}).limit(400).then(function(r){
       if(r.error||!r.data){bd.innerHTML='<div class="empty">Could not load matches.</div>';return}
       var rows=r.data.filter(function(x){return x.applications&&x.applications.positions&&x.applications.candidates});
+      var latest=rows.reduce(function(m,x){return x.computed_at>m?x.computed_at:m},'');var latestTxt=latest?new Date(latest).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'-';
       var titles={};rows.forEach(function(x){titles[x.applications.positions.title]=1});
       var opts='<option value="">All positions</option>'+Object.keys(titles).sort().map(function(t){return '<option>'+esc(t)+'</option>'}).join('');
       bd.innerHTML='<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><select id="wx10-pos">'+opts+'</select><label class="note"><input type="checkbox" id="wx10-open" checked> Open positions only</label><span class="note" id="wx10-n"></span></div><div class="card" id="wx10-list"></div>';
+      if(!rows.some(function(x){return x.applications.positions.status==='open'}))bd.querySelector('#wx10-open').checked=false;
       function paint(){
         var pv=bd.querySelector('#wx10-pos').value,oo=bd.querySelector('#wx10-open').checked;
         var list=rows.filter(function(x){return (!pv||x.applications.positions.title===pv)&&(!oo||x.applications.positions.status==='open')}).slice(0,60);
-        bd.querySelector('#wx10-n').textContent=list.length+' shown, best match first';
+        bd.querySelector('#wx10-n').textContent=list.length+' shown, best match first. Latest score computed '+latestTxt;
         bd.querySelector('#wx10-list').innerHTML=list.length?list.map(function(x){
           var a=x.applications,c=a.candidates,name=c.full_name||((c.first_name||'')+' '+(c.last_name||'')).trim()||'Candidate',p=Math.round(x.match_pct),s=split(x.summary);
           return '<div class="tm"><div class="ring" style="--p:'+p+';--c:'+col(p)+'"><span>'+p+'%</span></div><div><h4>'+esc(name)+'</h4><div class="sub">'+esc(a.positions.title)+' &middot; '+esc(String(a.stage||'').replace(/_/g,' '))+'</div>'+(s.sum?'<p>'+esc(s.sum)+'</p>':'')+(s.st?'<p><b>Strengths:</b> '+esc(s.st)+'</p>':'')+(s.gp?'<p><b>Gaps:</b> '+esc(s.gp)+'</p>':'')+'</div><button class="go" type="button" data-pid="'+esc(a.position_id)+'">Open position</button></div>'}).join(''):'<div class="empty">No matches for this filter.</div>';
