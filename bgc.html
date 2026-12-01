@@ -113,6 +113,22 @@ canvas{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media(max-width:560px){.card{padding:20px 18px}.info{grid-template-columns:1fr}.hero{padding-bottom:88px}.st{font-size:11.5px}.btn.sec2{padding:0 16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.input::placeholder,textarea::placeholder{text-transform:none;letter-spacing:0;color:#9aaab8}
+.grid3{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.grid3 .full{grid-column:1/-1}
+@media(max-width:560px){.grid3{grid-template-columns:1fr}}
+.inl{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer}.inl input{width:18px;height:18px;accent-color:var(--blue)}
+.input:disabled{background:#eef3f8;color:#9aaab8}
+.decoded{display:none;margin-top:10px;border:1px solid #cfe7da;background:var(--okbg);border-radius:12px;padding:6px 14px}.decoded.on{display:block}
+.decoded div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:14px;border-bottom:1px solid #d6ece0}.decoded div:last-of-type{border:0}.decoded span{color:var(--mut)}.decoded b{color:var(--navy);text-align:right}
+.decoded .warn{margin:6px 0 8px;font-size:13px;color:#8a5a00;background:#fff6e0;border-radius:8px;padding:8px 10px}
+.vcard{border-radius:14px;padding:16px;margin:4px 0 20px;border:1.5px solid}
+.vcard.ok{background:var(--okbg);border-color:#bfe2d1}.vcard.warn{background:#fff6ec;border-color:#f0cfa6}.vcard.na{background:#f4f7fb;border-color:#d3dee9}
+.vt{font:700 16px "Bricolage Grotesque",sans-serif;color:var(--navy)}.vcard p{margin:4px 0 10px;font-size:13.5px;color:var(--mut)}
+.vcard ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}.vcard li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px}
+.vcard li i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;color:#fff;background:#1c7a57}.vcard li.warn i{background:#d97706}.vcard li.na i{background:#8a97a3}
+.vcard li b{display:block;color:var(--navy)}.vcard li em{font-style:normal;color:var(--mut);font-size:12.5px;overflow-wrap:anywhere}
+.spin2{display:inline-block;width:16px;height:16px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:sp .8s linear infinite;margin-right:8px;vertical-align:-3px}
+.brand{padding:2px 12px}.brand img{height:58px;margin:-6px 0}
 </style></head><body>
 <header class="hero"><div class="wrap">
  <div class="brand"><img id="logo" alt="Wexpand"></div>
@@ -152,12 +168,14 @@ canvas{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair}
    <section class="sec on" data-s="1">
     <p class="kicker">Paso 1 de 3</p><h2>Autorización de background check</h2>
     <p class="sub">Escribe tus datos, lee la carta y firma con el dedo o el mouse.</p>
-    <label for="name">Nombre completo</label>
-    <input class="input" id="name" type="text" placeholder="Como aparece en tu identificación" autocomplete="name">
+    <div class="grid3"><div class="full"><label for="nombres">Nombre(s)</label><input class="input" id="nombres" type="text" placeholder="Como aparece en tu identificación" autocomplete="given-name"></div>
+    <div><label for="pat">Apellido paterno</label><input class="input" id="pat" type="text" autocomplete="family-name"></div>
+    <div><label for="mat">Apellido materno</label><input class="input" id="mat" type="text"></div>
+    <label class="inl full"><input type="checkbox" id="noMat">No tengo apellido materno</label></div>
     <div class="hint" id="nameH"></div>
     <label for="curp">CURP</label>
     <input class="input" id="curp" type="text" maxlength="18" placeholder="18 caracteres" style="text-transform:uppercase;letter-spacing:.06em" autocapitalize="characters" spellcheck="false" autocomplete="off">
-    <div class="hint" id="curpH">Lo encuentras en tu acta de nacimiento o en gob.mx/curp.</div>
+    <div class="hint" id="curpH"></div><div class="decoded" id="decoded"></div>
     <div class="letter" id="letter">
      <p style="text-align:right">Fecha: <span class="fill" id="fdate"></span></p>
      <p class="t">Carta de autorización para revisión de antecedentes</p>
@@ -193,6 +211,7 @@ canvas{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair}
    <section class="sec" data-s="3">
     <p class="kicker">Paso 3 de 3</p><h2>Tu examen médico</h2>
     <p class="sub">Elige la sucursal de Salud Digna que te quede más cerca de casa.</p>
+    <div id="vbox"></div>
     <div class="info">
      <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><p style="margin:0"><b>Solo examen de orina</b><span>Rápido y sencillo.</span></p></div>
      <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a3 3 0 0 1 0 6h-1M4 8h14v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/></svg><p style="margin:0"><b>No necesitas ayuno</b><span>Come con normalidad.</span></p></div>
@@ -222,7 +241,7 @@ var CURP_RE=/^[A-Z]{4}\d{6}[HMX][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\d$/;
 var months=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 var d=new Date();$("fdate").textContent=d.getDate()+" de "+months[d.getMonth()]+" de "+d.getFullYear();
 $("logo").src=API+"?logo=1";
-var step=1,files={ine:null,curp:null},inked=false,posTitle="",firstName="";
+var step=1,files={ine:null,curp:null},inked=false,posTitle="",firstName="",ver=null;
 function show(id){["loading","invalid","done","app"].forEach(function(x){$(x).style.display=(x===id)?"block":"none"})}
 function nice(s){s=String(s||"").trim().split(/\s+/)[0]||"";return s?s.charAt(0).toUpperCase()+s.slice(1).toLowerCase():""}
 function doneView(msg){if(msg)$("doneMsg").textContent=msg;$("hello").textContent=(firstName?firstName+", ":"")+"¡todo listo!";$("heroSub").textContent="Ya recibimos tu información.";show("done");window.scrollTo({top:0,behavior:"smooth"})}
@@ -239,12 +258,71 @@ if(!T){show("invalid")}else{
 }
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 
-$("name").addEventListener("input",function(){$("lname").textContent=this.value.trim()||"________________";this.classList.remove("bad");$("nameH").textContent=""});
+function nameUp(){$("lname").textContent=fullName()||"________________";$("nameH").textContent="";["nombres","pat","mat"].forEach(function(i){$(i).classList.remove("bad")});ver=null;curpUI()}
+["nombres","pat","mat"].forEach(function(i){$(i).addEventListener("input",nameUp)});
+$("noMat").addEventListener("change",function(){$("mat").disabled=this.checked;if(this.checked)$("mat").value="";nameUp()});
 $("curp").addEventListener("input",function(){
  var v=this.value.toUpperCase().replace(/[^A-Z0-9]/g,"");this.value=v;$("lcurp").textContent=v||"________________";
  var h=$("curpH");this.classList.remove("bad","good");h.className="hint";
  if(v.length===18){if(CURP_RE.test(v)){this.classList.add("good");h.textContent="CURP con formato válido";h.className="hint ok"}else{this.classList.add("bad");h.textContent="El formato no es válido. Revisa cada carácter.";h.className="hint err"}}
  else h.textContent=v.length?v.length+" de 18 caracteres":"Lo encuentras en tu acta de nacimiento o en gob.mx/curp."});
+var STATES={AS:"Aguascalientes",BC:"Baja California",BS:"Baja California Sur",CC:"Campeche",CL:"Coahuila",CM:"Colima",CS:"Chiapas",CH:"Chihuahua",DF:"Ciudad de México",DG:"Durango",GT:"Guanajuato",GR:"Guerrero",HG:"Hidalgo",JC:"Jalisco",MC:"Estado de México",MN:"Michoacán",MS:"Morelos",NT:"Nayarit",NL:"Nuevo León",OC:"Oaxaca",PL:"Puebla",QT:"Querétaro",QR:"Quintana Roo",SP:"San Luis Potosí",SL:"Sinaloa",SR:"Sonora",TC:"Tabasco",TS:"Tamaulipas",TL:"Tlaxcala",VZ:"Veracruz",YN:"Yucatán",ZS:"Zacatecas",NE:"Nacido en el extranjero"};
+var DICT="0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+function curpCheck(c){
+ if(!CURP_RE.test(c))return{ok:false,msg:"El CURP debe tener 18 caracteres con el formato oficial. Revisa que esté completo."};
+ var st=c.slice(11,13);if(!STATES[st])return{ok:false,msg:"La clave de entidad del CURP no existe. Revisa tu CURP."};
+ var yy=+c.slice(4,6),mm=+c.slice(6,8),dd=+c.slice(8,10),year=(/\d/.test(c[16])?1900:2000)+yy,dt=new Date(Date.UTC(year,mm-1,dd));
+ if(dt.getUTCFullYear()!==year||dt.getUTCMonth()!==mm-1||dt.getUTCDate()!==dd)return{ok:false,msg:"La fecha de nacimiento dentro del CURP no es válida."};
+ var s=0;for(var i=0;i<17;i++)s+=DICT.indexOf(c[i])*(18-i);
+ if((10-(s%10))%10!==Number(c[17]))return{ok:false,msg:"Este CURP no es válido (el dígito verificador no coincide). Revisa que no tengas un carácter mal escrito."};
+ var n=new Date(),age=n.getUTCFullYear()-year;if(n.getUTCMonth()<mm-1||(n.getUTCMonth()===mm-1&&n.getUTCDate()<dd))age--;
+ if(age<18||age>75)return{ok:false,msg:"La fecha de nacimiento del CURP no corresponde a una persona de 18 a 75 años."};
+ return{ok:true,dob:year+"-"+(mm<10?"0":"")+mm+"-"+(dd<10?"0":"")+dd,sex:c[10],state:STATES[st],age:age}}
+function normS(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z ]/g," ").replace(/\s+/g," ").trim()}
+function initialsWarn(c){
+ var part=/^(DE|DEL|LA|LAS|LOS|Y|MC|MAC|VON|VAN|DA|DI|DAS|DOS|DER|LE|MI)$/;
+ function toks(s){return normS(s).split(" ").filter(function(t){return t&&!part.test(t)})}
+ var p=toks($("pat").value)[0]||"X",m=$("noMat").checked?"X":(toks($("mat").value)[0]||"X"),ns=toks($("nombres").value);
+ if(!ns.length||p==="X")return"";
+ var n=ns[0];if(ns.length>1&&/^(MARIA|MA|JOSE|J)$/.test(n))n=ns[1];
+ var v=p.slice(1).match(/[AEIOU]/);var e=[p[0],v?v[0]:"X",m[0],n[0]];
+ var ok=0;for(var i=0;i<4;i++){if(c[i]===e[i]||(c[i]==="X"&&(i===1||i===3||i===2)))ok++}
+ return ok===4?"":"Las primeras letras de tu CURP ("+c.slice(0,4)+") no coinciden con el nombre y apellidos que escribiste (esperábamos "+e.join("")+"). Revisa que el orden sea: nombre(s), apellido paterno, apellido materno.";}
+function fmtDate(iso){var p=iso.split("-");return Number(p[2])+" de "+months[Number(p[1])-1]+" de "+p[0]}
+function fullName(){return[$("nombres").value.trim(),$("pat").value.trim(),$("noMat").checked?"":$("mat").value.trim()].filter(Boolean).join(" ")}
+function curpUI(){
+ var v=$("curp").value,h=$("curpH"),box=$("decoded"),el=$("curp");el.classList.remove("bad","good");h.className="hint";box.className="decoded";box.innerHTML="";
+ if(!v){h.innerHTML='Escríbelo tal cual aparece en tu documento. ¿No lo recuerdas? Consúltalo en <a href="https://www.gob.mx/curp/" target="_blank" rel="noopener">gob.mx/curp</a>.';return}
+ if(v.length<18){h.textContent=v.length+" de 18 caracteres";return}
+ var r=curpCheck(v);
+ if(!r.ok){el.classList.add("bad");h.textContent=r.msg;h.className="hint err";return}
+ el.classList.add("good");h.textContent="CURP válido";h.className="hint ok";
+ box.className="decoded on";box.innerHTML='<div><span>Fecha de nacimiento</span><b>'+fmtDate(r.dob)+' ('+r.age+' años)</b></div><div><span>Sexo</span><b>'+(r.sex==="H"?"Hombre":r.sex==="M"?"Mujer":"No binario")+'</b></div><div><span>Entidad de nacimiento</span><b>'+r.state+'</b></div>';
+ var w=initialsWarn(v);if(w)box.innerHTML+='<p class="warn">'+w+'</p>'}
+$("curp").addEventListener("input",function(){ver=null;curpUI()});
+curpUI();
+var API2="https://eabnfggpviymtrhvnimn.supabase.co/functions/v1/bgc-submit";
+function payload(){return{t:T,nombres:$("nombres").value.trim(),apellido_paterno:$("pat").value.trim(),apellido_materno:$("noMat").checked?"":$("mat").value.trim(),curp:$("curp").value.toUpperCase(),ine:{b64:files.ine.b64},curp_doc:{b64:files.curp.b64}}}
+function renderV(){
+ var box=$("vbox");if(!ver||!ver.result){box.innerHTML="";return}
+ var r=ver.result,cls=r.status==="ok"?"ok":r.status==="warn"?"warn":"na";
+ var title=r.status==="ok"?"Tus datos coinciden con tus documentos":r.status==="warn"?"Revisa estos datos antes de enviar":"No pudimos leer tus documentos automáticamente";
+ var sub=r.status==="ok"?"Verificamos tu CURP, tu nombre y tu fecha de nacimiento.":r.status==="warn"?"Encontramos diferencias entre lo que escribiste y lo que dicen tus documentos.":"Tu reclutador los revisará a mano. Puedes continuar.";
+ var rows=(r.checks||[]).map(function(c){return'<li class="'+c.status+'"><i>'+(c.status==="ok"?"✓":c.status==="warn"?"!":"–")+'</i><span><b>'+esc(c.label)+'</b><em>'+esc(c.detail)+'</em></span></li>'}).join("");
+ var h='<div class="vcard '+cls+'"><div class="vt">'+title+'</div><p>'+sub+'</p>'+(rows?'<ul>'+rows+'</ul>':'');
+ if(r.status==="warn")h+='<label class="check" id="confBox"><input type="checkbox" id="conf"><span>Mis datos son correctos aunque no coincidan con el documento.</span></label><button type="button" class="link" id="fixBtn">Volver a corregir mis datos</button>';
+ box.innerHTML=h+'</div>';
+ var fb=$("fixBtn");if(fb)fb.addEventListener("click",function(){ver=null;go(1)})}
+function verifyStep(){
+ if(ver){go(3);renderV();return}
+ var btn=$("next");btn.disabled=true;btn.innerHTML='<span class="spin2"></span>Verificando tus documentos…';err("");
+ var p=payload();p.action="verify";
+ fetch(API2,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)}).then(function(r){return r.json()}).then(function(j){
+  btn.disabled=false;
+  if(j&&j.ok){ver={result:j.result,curp:j.curp};go(3);renderV();return}
+  if(j&&j.field){go(1);err(j.message||"Revisa tus datos.");return}
+  go(2);err((j&&j.message)||"No pudimos verificar tus datos. Intenta de nuevo.")
+ }).catch(function(){btn.disabled=false;ver={result:{status:"unavailable",checks:[]}};go(3);renderV()})}
 $("consent").addEventListener("change",function(){$("consentBox").classList.remove("bad")});
 $("clinic").addEventListener("input",function(){this.classList.remove("bad")});
 
@@ -259,7 +337,7 @@ $("sigClear").addEventListener("click",function(){cx.clearRect(0,0,cv.width,cv.h
 
 function fmt(n){return n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
 function setFile(k,obj){
- files[k]=obj;var tile=$(k==="ine"?"fileIne":"fileCurp"),drop=$(k==="ine"?"dropIne":"dropCurp");
+ files[k]=obj;ver=null;var tile=$(k==="ine"?"fileIne":"fileCurp"),drop=$(k==="ine"?"dropIne":"dropCurp");
  if(obj){drop.style.display="none";tile.classList.add("on");var th=tile.querySelector(".th");
   if(obj.thumb){th.style.backgroundImage="url("+obj.thumb+")";th.textContent=""}else{th.style.backgroundImage="none";th.textContent="PDF"}
   tile.querySelector("b").textContent=obj.name;tile.querySelector(".nm span").textContent="Listo · "+fmt(obj.size)}
@@ -301,14 +379,16 @@ function go(n){
  $("stepper").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function summary(){
- var rows=[["Nombre",$("name").value.trim()],["CURP",$("curp").value],["INE",files.ine?files.ine.name:"—"],["Documento CURP",files.curp?files.curp.name:"—"],["Firma","Capturada"]];
+ var rows=[["Nombre",fullName()],["CURP",$("curp").value],["INE",files.ine?files.ine.name:"—"],["Documento CURP",files.curp?files.curp.name:"—"],["Firma","Capturada"]];
  $("sum").innerHTML=rows.map(function(r){return "<div><span>"+r[0]+"</span><b>"+esc(r[1])+"</b></div>"}).join("")}
 function valid(n){
  if(n===1){
-  var nm=$("name").value.trim().replace(/\s+/g," ");
-  if(nm.length<5||nm.split(" ").length<2){$("name").classList.add("bad");$("nameH").textContent="Escribe tu nombre completo (nombre y apellidos).";$("nameH").className="hint err";$("name").focus();return false}
-  var cu=$("curp").value.toUpperCase();
-  if(!CURP_RE.test(cu)){$("curp").classList.add("bad");$("curpH").textContent="Escribe tu CURP completo (18 caracteres).";$("curpH").className="hint err";$("curp").focus();return false}
+  function bad(id,msg){$(id).classList.add("bad");$("nameH").textContent=msg;$("nameH").className="hint err";$(id).focus();return false}
+  if($("nombres").value.trim().length<2)return bad("nombres","Escribe tu nombre o nombres.");
+  if($("pat").value.trim().length<2)return bad("pat","Escribe tu apellido paterno.");
+  if(!$("noMat").checked&&$("mat").value.trim().length<2)return bad("mat","Escribe tu apellido materno o marca que no tienes.");
+  var cu=$("curp").value.toUpperCase();var cr=curpCheck(cu);
+  if(!cr.ok){$("curp").classList.add("bad");$("curpH").textContent=cr.msg;$("curpH").className="hint err";$("curp").focus();return false}
   if(!$("consent").checked){$("consentBox").classList.add("bad");err("Marca la casilla para autorizar la revisión.");$("consentBox").scrollIntoView({behavior:"smooth",block:"center"});return false}
   if(!inked){$("sigBox").classList.add("bad");err("Falta tu firma. Dibújala en el recuadro.");$("sigBox").scrollIntoView({behavior:"smooth",block:"center"});return false}
   return true}
@@ -323,12 +403,16 @@ function valid(n){
 $("back").addEventListener("click",function(){if(step>1)go(step-1)});
 $("next").addEventListener("click",function(){
  if(!valid(step))return;
- if(step<3){go(step+1);return}
+ if(step===1){go(2);return}
+ if(step===2){verifyStep();return}
+ if(ver&&ver.result&&ver.result.status==="warn"&&!($("conf")&&$("conf").checked)){err("Corrige tus datos o confirma que son correctos.");$("vbox").scrollIntoView({behavior:"smooth",block:"center"});return}
  var btn=$("next");btn.disabled=true;btn.textContent="Enviando…";err("");
- var body={t:T,full_name:$("name").value.trim().replace(/\s+/g," "),curp:$("curp").value.toUpperCase(),consent:true,signature:cv.toDataURL("image/png"),clinic_text:$("clinic").value.trim(),ine:{b64:files.ine.b64},curp_doc:{b64:files.curp.b64}};
- fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})}).then(function(o){
+ var body={t:T,nombres:$("nombres").value.trim(),apellido_paterno:$("pat").value.trim(),apellido_materno:$("noMat").checked?"":$("mat").value.trim(),confirm_mismatch:!!($("conf")&&$("conf").checked),curp:$("curp").value.toUpperCase(),consent:true,signature:cv.toDataURL("image/png"),clinic_text:$("clinic").value.trim(),ine:{b64:files.ine.b64},curp_doc:{b64:files.curp.b64}};
+ fetch(API2,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})}).then(function(o){
   if(o.j&&o.j.ok){doneView("Recibimos tu autorización y tus documentos.");return}
   if(o.s===409){doneView("Este formulario ya había sido enviado. Gracias.");return}
+  if(o.s===422&&o.j&&o.j.need_confirm){btn.disabled=false;ver={result:o.j.result};go(3);renderV();err(o.j.message);return}
+  if(o.j&&o.j.field){btn.disabled=false;go(1);err(o.j.message);return}
   btn.disabled=false;go(3);err((o.j&&o.j.message)||"No pudimos enviar tu información. Intenta de nuevo.");
  }).catch(function(){btn.disabled=false;go(3);err("Sin conexión. Revisa tu internet e intenta de nuevo.")})});
 go(1);
