@@ -9,6 +9,7 @@
   var css=
   'html.wx4-night iframe,html.wx4-night embed,html.wx4-night object,html.wx4-night .wxce-prev,html.wx4-night .pwp-docx{filter:'+G+'}'+
   'html.wx4-night .wx4-keep iframe,html.wx4-night .wx7-keep iframe,html.wx4-night .wx4-keep embed,html.wx4-night .wx7-keep embed,html.wx4-night .wx4-keep object,html.wx4-night .wx7-keep object{filter:none}'+
+  'html.wx4-night .pwp-head{filter:'+G+'}'+
   '#assistant{width:min(420px,94vw)!important;height:min(620px,calc(100vh - 140px))!important;max-height:none!important;right:24px!important;bottom:92px!important}'+
   '#assistant.big{width:min(860px,94vw)!important;height:min(86vh,800px)!important}'+
   '#assistant .ah{display:grid!important;grid-template-columns:46px 1fr 36px 36px 36px;grid-template-rows:auto auto;column-gap:8px;row-gap:2px;align-items:center;padding:16px 14px 16px 18px!important}'+
