@@ -74,6 +74,7 @@
   '#waSend{background:linear-gradient(135deg,#1ea672,#13805a)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:10px 24px!important;font-weight:700!important;cursor:pointer;box-shadow:0 6px 16px rgba(30,166,114,.3)}'+
   '#waHandBox{border-radius:18px!important;box-shadow:0 24px 60px rgba(15,34,51,.28)!important;border:1px solid #e4ecf2!important;overflow:hidden}'+
   '#waHandBox button{border-radius:999px!important;cursor:pointer}';
+  css+='div:has(>#waThread){max-width:780px!important}#waComp{max-height:36%!important;gap:6px!important}#waComp textarea{min-height:64px}#waHandBox>div:first-child{background:linear-gradient(135deg,#00415E,#0653A1)!important;color:#fff!important;padding:14px 18px!important;font-weight:700!important}#waHandBox>div:first-child *{color:#fff!important}#waHandBox{max-width:420px}';
   var st=document.createElement('style');st.id='wx7-css';st.textContent=css;document.head.appendChild(st);
 
   var EMO=/[⏰-⏿⌚⌛⚠✅❌✨❗⭐⭕\u{1F300}-\u{1FAFF}️‍]/gu;
