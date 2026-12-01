@@ -42,18 +42,55 @@
     a.push({t:isNight()?'Switch to day mode':'Switch to night mode',k:'Appearance',run:function(){night(!isNight())}});
     return a;
   }
-  function render(q){
-    q=(q||'').toLowerCase().trim();
-    list=items().filter(function(x){return !q||x.t.toLowerCase().indexOf(q)>-1});
-    if(sel>=list.length)sel=0;
+  function draw(){
     var ul=pal.querySelector('ul');ul.innerHTML='';
     if(!list.length){ul.innerHTML='<li><span>No matches</span></li>';return}
     list.forEach(function(x,i){var li=document.createElement('li');li.className=i===sel?'on':'';li.innerHTML='<span></span><small></small>';li.firstChild.textContent=x.t;li.lastChild.textContent=x.k;li.onmousedown=function(e){e.preventDefault();run(i)};ul.appendChild(li)});
   }
+  function render(q){
+    q=(q||'').toLowerCase().trim();
+    list=items().filter(function(x){return !q||x.t.toLowerCase().indexOf(q)>-1});
+    if(sel>=list.length)sel=0;
+    draw();remote(q);
+  }
+  var rt=null,rs=0;
+  function goCand(c){
+    if(typeof renderCandidates!=='function')return;
+    renderCandidates();var qi=document.getElementById('q');if(!qi)return;
+    qi.value=c.full_name;qi.dispatchEvent(new Event('input',{bubbles:true}));
+    var n=0;(function w(){if(n++>40)return;try{if(currentRows.length&&currentRows[0].id===c.id){openDrawer(0);return}}catch(e){}setTimeout(w,200)})();
+  }
+  function goClient(c){
+    var go=function(){try{if(clientsData.find(function(x){return x.id===c.id})){openClient(c.id);return true}}catch(e){}return false};
+    if(go())return;
+    Array.prototype.forEach.call(document.querySelectorAll('#nav .item'),function(it){var l=it.querySelector('.lbl');if(l&&l.textContent.trim()==='Clients')it.click()});
+    var n=0;(function w(){if(n++>30)return;if(!go())setTimeout(w,200)})();
+  }
+  function remote(q){
+    clearTimeout(rt);if(q.length<2||typeof sb==='undefined')return;
+    var my=++rs;
+    rt=setTimeout(function(){
+      var like='%'+q.replace(/[%_,()*\\]/g,' ')+'%';
+      Promise.all([
+        sb.from('candidates').select('id,full_name').ilike('full_name',like).limit(5),
+        sb.from('positions').select('id,title').ilike('title',like).limit(5),
+        sb.from('clients').select('id,name').ilike('name',like).limit(4)
+      ]).then(function(r){
+        if(my!==rs||!pal||pal.hidden)return;
+        var add=[];
+        (r[1].data||[]).forEach(function(p){add.push({t:p.title,k:'Position',run:function(){if(typeof openJob==='function')openJob(p.id)}})});
+        (r[2].data||[]).forEach(function(c){add.push({t:c.name,k:'Client',run:function(){goClient(c)}})});
+        (r[0].data||[]).forEach(function(c){add.push({t:c.full_name,k:'Candidate',run:function(){goCand(c)}})});
+        if(!add.length)return;
+        var keep=list.filter(function(x){return x.k==='Go to'||x.k==='Appearance'});
+        list=keep.concat(add);if(sel>=list.length)sel=0;draw();
+      }).catch(function(){});
+    },220);
+  }
   function run(i){var x=list[i];closePal();if(x)x.run()}
   function openPal(){
     if(!pal){pal=document.createElement('div');pal.id='wx4-pal';pal.hidden=true;pal.setAttribute('role','dialog');pal.setAttribute('aria-label','Command palette');
-      pal.innerHTML='<div class="bx"><input type="text" placeholder="Jump to a section…" aria-label="Search"><ul></ul><div class="ft">↑↓ move · Enter open · Esc close</div></div>';
+      pal.innerHTML='<div class="bx"><input type="text" placeholder="Search sections, candidates, positions, clients…" aria-label="Search"><ul></ul><div class="ft">↑↓ move · Enter open · Esc close</div></div>';
       document.body.appendChild(pal);
       pal.addEventListener('mousedown',function(e){if(e.target===pal)closePal()});
       pal.querySelector('input').addEventListener('input',function(e){sel=0;render(e.target.value)});
