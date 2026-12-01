@@ -71,7 +71,18 @@
   function bubble(m){
     const out=m.direction==='out';
     const st=out?('<span style="font-size:10.5px;opacity:.75;margin-left:8px">'+(STAT[m.status]||'')+'</span>'):'';
-    const body=m.kind==='template'?tplText(m):linkify(m.body);
+    let body=m.kind==='template'?tplText(m):linkify(m.body);
+    const md=m.raw&&m.raw.media;
+    if(md&&md.path){
+      const ty=String(md.mime||''),cap=String(m.body||'').replace(/^\[(sticker|imagen|video|nota de voz|documento)\]\s*/,'');
+      const pa=e(md.path);let el2;
+      if(/^image\//.test(ty))el2='<img data-wxm="'+pa+'" alt="" style="display:block;max-width:'+(m.raw.type==='sticker'?'140':'240')+'px;max-height:260px;border-radius:10px;min-height:60px;min-width:60px">';
+      else if(/^video\//.test(ty))el2='<video data-wxm="'+pa+'" controls preload="metadata" style="display:block;max-width:260px;border-radius:10px"></video>';
+      else if(/^audio\//.test(ty))el2='<audio data-wxm="'+pa+'" controls preload="none" style="display:block;max-width:240px"></audio>';
+      else el2='<a data-wxm="'+pa+'" target="_blank" rel="noopener" style="font-weight:600">Open file '+e(md.name||'')+'</a>';
+      body=el2+(cap&&m.raw.type!=='sticker'?'<div style="margin-top:6px">'+linkify(cap)+'</div>':'');
+    }
+    if(m.raw&&m.raw.type==='reaction')body='<span style="font-size:26px;line-height:1">'+e(String(m.body||'').replace('[reaction] ',''))+'</span> <span style="font-size:11px;color:#6b8296">reacted</span>';
     return '<div style="display:flex;justify-content:'+(out?'flex-end':'flex-start')+';margin:4px 0"><div style="max-width:78%;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.4;white-space:pre-wrap;word-break:break-word;background:'+(out?'#dcf3e4':'#eef1f4')+(m.status==='failed'?';border:1px solid #d9534f':'')+'">'+body
       +'<div style="font-size:10.5px;color:#6b8296;margin-top:3px">'+new Date(m.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+st+'</div>'
       +(m.error?'<div style="font-size:11px;color:#a03020;margin-top:2px">'+e(m.error)+'</div>':'')+'</div></div>';
