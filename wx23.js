@@ -38,7 +38,7 @@
   function descOf(k){ try{ for(var i=0;i<TRAINING_MODULES.length;i++){ if(TRAINING_MODULES[i].key===k) return TRAINING_MODULES[i].desc||''; } }catch(e){} return ''; }
 
   var css=
-  '#wx23c{--ink:#12263a;--blue:#275AAA;--bd:#d9e2ee;--sf:#f6f9fd;--mut:#5b6b7e;--ok:#1f8a5b;font:400 14px/1.5 '+F+';color:var(--ink);max-width:1280px;margin:0 auto;padding:4px 0 40px}'+
+  '#wx23c{--ink:#12263a;--blue:#275AAA;--bd:#d9e2ee;--sf:#f6f9fd;--mut:#5b6b7e;--ok:#1f8a5b;font:400 14px/1.5 '+F+';color:var(--ink);max-width:1280px;width:100%!important;flex:1 1 100%;align-self:stretch;margin:0 auto;padding:4px 0 40px}'+
   '#wx23c *{box-sizing:border-box}'+
   '#wx23c h1,#wx23c h2,#wx23c h3{font-family:'+H+';color:var(--ink);margin:0}'+
   '#wx23c .hd{display:flex;align-items:center;gap:28px;padding:28px 32px;border-radius:20px;background:linear-gradient(135deg,#0d2f4f,#123f6b 60%,#1a5a8f);color:#fff;flex-wrap:wrap}'+
@@ -57,19 +57,19 @@
   '#wx23c .trk button.on{background:#fff;color:#123f6b}'+
   '#wx23c .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;margin-top:22px;align-items:start}'+
   '#wx23c .side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border:1px solid var(--bd);border-radius:16px;background:#fff}'+
-  '#wx23c .side>h3{font:700 16px '+H+';padding:16px 18px 12px;border-bottom:1px solid var(--bd)}'+
+  '#wx23c .side>h3{background:#fff!important;color:var(--ink)!important;font:700 16px '+H+';padding:16px 18px 12px;border-bottom:1px solid var(--bd)}'+
   '#wx23c .mod{border-bottom:1px solid var(--bd)}'+
   '#wx23c .mod:last-child{border-bottom:0}'+
-  '#wx23c .mh{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:var(--sf);border:0;padding:12px 18px;cursor:pointer;color:var(--ink);font:600 13.5px '+F+'}'+
+  '#wx23c .mh{width:100%!important;display:flex;align-items:center;gap:10px;text-align:left;background:var(--sf);border:0;padding:12px 18px;cursor:pointer;color:var(--ink);font:600 13.5px '+F+'}'+
   '#wx23c .mh .n{flex:none;width:24px;height:24px;border-radius:50%;background:#e6effb;color:var(--blue);display:flex;align-items:center;justify-content:center;font:700 12px '+F+'}'+
   '#wx23c .mh .t{flex:1;min-width:0}'+
   '#wx23c .mh small{display:block;font:400 11.5px '+F+';color:var(--mut)}'+
   '#wx23c .mh .ch{transition:transform .15s;color:var(--mut)}'+
   '#wx23c .mod.closed .ch{transform:rotate(-90deg)}'+
   '#wx23c .mod.closed .ls{display:none}'+
-  '#wx23c .les{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-left:3px solid transparent;padding:10px 18px;cursor:pointer;color:var(--ink);font:400 13px/1.35 '+F+'}'+
-  '#wx23c .les:hover{background:var(--sf)}'+
-  '#wx23c .les.cur{background:#eaf2fd;border-left-color:var(--blue)}'+
+  '#wx23c .les{font-family:'+F+'!important;background:#fff!important;color:var(--ink)!important;display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-left:3px solid transparent;padding:10px 18px;cursor:pointer;color:var(--ink);font:400 13px/1.35 '+F+'}'+
+  '#wx23c .les:hover{background:var(--sf)!important}'+
+  '#wx23c .les.cur{background:#eaf2fd!important;border-left-color:var(--blue)}'+
   '#wx23c .les .ic{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid #b6c4d6;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}'+
   '#wx23c .les.done .ic{background:var(--ok);border-color:var(--ok)}'+
   '#wx23c .les .lt{flex:1;min-width:0}'+
@@ -215,7 +215,7 @@
     var pn=root.querySelector('#wx23pn'); if(!pn) return;
     if(S.tab==='about'){
       var d=l.kind==='tech'?l.t.desc:descOf(l.key);
-      pn.innerHTML=(d?'<p>'+esc(d)+'</p>':'')+(l.kind==='tech'?l.t.body:'');
+      pn.innerHTML=(d?'<p>'+d+'</p>':'')+(l.kind==='tech'?l.t.body:'');
     }else{
       var cues=cuesFor(l), h='';
       if(!cues.length) h='<p>No transcript for this lesson.</p>';
