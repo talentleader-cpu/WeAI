@@ -1,141 +1,257 @@
-/* wx23: Training en dos pistas (Recruiters / Technical team) */
+/* wx23 v2: Training como curso (modulos, estilo Coursera). Rollback: quitar el loader de wx23 en agents2.js */
 (function(){
-  if(window.__wx23) return; window.__wx23=1;
-  var orig=window.renderTraining; if(typeof orig!=='function') return;
+  if(window.__wx23v2) return; window.__wx23v2=1;
   var F='"Instrument Sans",system-ui,sans-serif', H='"Bricolage Grotesque","Instrument Sans",sans-serif';
+  var TECH=[{"key": "T01_architecture", "title": "Architecture: the rack", "dur": "0:49", "desc": "How WeAI is organized, top to bottom: people, front end, backend and outside services.", "say": ["WeAI is Wexpand's recruiting platform. It has three parts: a web front end, a Supabase backend, and a few outside services.", "People use the front end on Vercel. Recruiters work in the WeAI app. Candidates use the careers site, the video interview and the background check pages. Clients see a private client view.", "The backend is Supabase. It holds the Postgres database with row level security on every table, about seventy Edge Functions, Google sign in, Storage buckets and scheduled jobs.", "Outside services are Gemini for reading and scoring, Gmail for email, the WhatsApp Cloud API, and Hireflix, RecruitCRM and ReadWe for video, legacy CRM and transcripts."], "body": "<p>WeAI is Wexpand's recruiting platform: one Postgres database, a set of server functions that do the AI and integration work, and a plain web front end. There is no separate API server and no build step. The browser talks directly to Supabase, and the AI and external services run as Edge Functions.</p><div class=\"wx23-rack\"><div class=\"wx23-row\"><div class=\"wx23-lbl\">People</div><div class=\"wx23-cells\"><div class=\"wx23-cell\"><b>Recruiters and leads</b>Sign in with Google at the WeAI web app.</div><div class=\"wx23-cell\"><b>Candidates</b>Careers site, video interview, background-check and portfolio pages; WhatsApp and email.</div><div class=\"wx23-cell\"><b>Clients</b>Private client-view link with a per-position token.</div></div></div><div class=\"wx23-row\"><div class=\"wx23-lbl\">Front end (Vercel)</div><div class=\"wx23-cells\"><div class=\"wx23-cell\"><b>WeAI app</b>Single <code>index.html</code> plus patch files <code>wx*.js</code> loaded from <code>agents2.js</code>.</div><div class=\"wx23-cell\"><b>Careers site</b>Public vacancies and apply form.</div><div class=\"wx23-cell\"><b>Client view</b>Separate project; shows only candidates marked visible.</div><div class=\"wx23-cell\"><b>Video interviews</b>Candidate recording app.</div></div></div><div class=\"wx23-row\"><div class=\"wx23-lbl\">Backend (Supabase)</div><div class=\"wx23-cells\"><div class=\"wx23-cell\"><b>Postgres + pgvector</b>All data, RLS on every table, embeddings for matching.</div><div class=\"wx23-cell\"><b>Edge Functions</b>About 70 Deno functions: parsing, scoring, emails, WhatsApp, client view.</div><div class=\"wx23-cell\"><b>Auth</b>Google sign-in; roles admin, lead, recruiter.</div><div class=\"wx23-cell\"><b>Storage</b>Buckets for CVs, assessment PDFs, portfolios, WhatsApp media.</div><div class=\"wx23-cell\"><b>Scheduled jobs</b>About 28 pg_cron jobs call functions on a timer.</div></div></div><div class=\"wx23-row\"><div class=\"wx23-lbl\">Outside services</div><div class=\"wx23-cells\"><div class=\"wx23-cell\"><b>Gemini</b>CV reading, fit scoring, assessment generation.</div><div class=\"wx23-cell\"><b>Gmail</b>Candidate and recruiter emails.</div><div class=\"wx23-cell\"><b>WhatsApp Cloud API</b>Messages and media, webhook back into Supabase.</div><div class=\"wx23-cell\"><b>Hireflix, RecruitCRM, ReadWe</b>Video, legacy CRM sync, meeting transcripts.</div></div></div></div>"}, {"key": "T02_how_built", "title": "How it was built", "dur": "0:45", "desc": "Plain JavaScript, patch files and Edge Functions: how the platform is put together.", "say": ["The WeAI app is plain JavaScript with no framework and no build step. The base is one large index dot html.", "Every improvement ships as a small patch file named w x, then a number. The file agents2 dot js loads each patch when the app starts.", "To roll back a patch, remove its loader line. No other change is needed.", "The browser talks to Supabase directly, using from, rpc and functions invoke. Security lives in the database, through row level security and security definer functions.", "The AI work runs in Edge Functions written in Deno. Everything the AI produces is a draft that a person approves."], "body": "<ul><li><b>Front end:</b> vanilla JavaScript, no framework. The base is one large <code>index.html</code>. Every later improvement ships as a small file <code>wxNN.js</code> that <code>agents2.js</code> loads at startup. Removing its loader line is the rollback for that patch.</li><li><b>Data access:</b> the browser calls Supabase with <code>sb.from</code>, <code>sb.rpc</code> and <code>sb.functions.invoke</code>. Security lives in the database (RLS and security-definer functions), not in the page.</li><li><b>AI work:</b> Edge Functions in Deno. They read candidate data, call Gemini, and write results back (match scores, summaries, assessment content). Everything the AI produces is a draft a person approves.</li><li><b>Model:</b> a trained scoring model with recruiter feedback; <code>model_versions</code> keeps each retrain, which runs monthly.</li><li><b>Schema changes:</b> applied as named migrations in Supabase, never by hand-editing production tables.</li></ul>"}, {"key": "T03_data_storage", "title": "Where data lives", "dur": "0:49", "desc": "Which tables and buckets hold each kind of data, and where secrets live.", "say": ["All core data lives in Postgres. Candidates, applications and positions are the main tables, and stage changes are logged with who and when.", "Skills and matching use the skills tables, pgvector embeddings, and the application match table that stores each score.", "Files live in Supabase Storage. CVs and portfolios, assessment PDFs and job description PDFs are in public buckets. WhatsApp media is in a private bucket and is sent with short lived signed links.", "Secrets and API keys are never in code or in the database. They live in Edge Function secrets and in Vercel environment variables.", "Confidential positions are kept in separate protected tables, hidden from people without access."], "body": "<table class=\"wx23-tbl\"><tr><th>Data</th><th>Where</th></tr><tr><td>Candidates, applications, positions</td><td>Postgres tables <code>candidates</code>, <code>applications</code>, <code>positions</code>; stage changes are logged with who and when.</td></tr><tr><td>Skills and matching</td><td><code>skills</code>, <code>skill_aliases</code>, <code>candidate_skills</code>; embeddings in pgvector columns; scores in <code>application_match</code>.</td></tr><tr><td>CVs and portfolios</td><td>Supabase Storage bucket for CV uploads (public URLs).</td></tr><tr><td>Assessment PDFs, WTIM, matrix</td><td>Storage bucket for assessment documents; the URL is saved on the application.</td></tr><tr><td>Job description PDF</td><td>Public Storage URL saved on the position.</td></tr><tr><td>WhatsApp media</td><td>Private bucket; sent with short-lived signed URLs.</td></tr><tr><td>Video interviews</td><td>Interview submissions table and Hireflix links.</td></tr><tr><td>Settings and platform notes</td><td><code>app_settings</code> and <code>platform_updates</code>.</td></tr><tr><td>Secrets and API keys</td><td>Supabase Edge Function secrets and Vercel environment variables. Never in code, chat or the database.</td></tr><tr><td>Confidential positions</td><td>Separate protected tables; hidden from users without access.</td></tr></table>"}, {"key": "T04_automations_domains", "title": "Automations and domains", "dur": "0:42", "desc": "What runs on its own, the webhooks, and the four public addresses.", "say": ["Some work runs on its own. Every thirty minutes the system refreshes matches and scores recent applications.", "Reminder emails go out every hour, the RecruitCRM sync runs daily, and the scoring model retrains once a month.", "WhatsApp messages and new applications arrive through webhooks that call Edge Functions.", "There are four public addresses: weai for the team app, careers pipeline for the careers site, candidate pipeline for client view, and bgc for the background check portal. All on the wexpandmx dot com domain.", "The rule that never changes: nothing messages real candidates unless a person reviewed and approved it."], "body": "<ul><li>Every 30 minutes: search and matching refresh, CV fit scoring for recent applications.</li><li>Hourly: reminder emails. Daily: RecruitCRM sync. Monthly: scoring model retrain.</li><li>Webhooks: WhatsApp messages in, welcome email when an application is created.</li><li>Rule: nothing messages real candidates unless a person reviewed and approved it.</li></ul><table class=\"wx23-tbl\"><tr><th>Address</th><th>What it is</th></tr><tr><td>weai.wexpandmx.com</td><td>The recruiting app for the team.</td></tr><tr><td>careerspipeline.wexpandmx.com</td><td>Public careers site and apply flow.</td></tr><tr><td>candidatepipeline.wexpandmx.com</td><td>Client view (candidates shared with a client).</td></tr><tr><td>bgc.wexpandmx.com</td><td>Background-check portal for candidates.</td></tr></table>"}, {"key": "T05_deploy_rollback", "title": "Deploy, roll back, debug", "dur": "0:42", "desc": "Ship a change, roll it back, and debug production safely.", "say": ["To ship a front end change, add or edit a patch file in GitHub, and add its loader line to agents2 dot js. Commit to main.", "Vercel deploys automatically in one to two minutes. Reload the page to see it.", "If a commit does not deploy, make a tiny follow up commit, like a comment, to agents2 dot js.", "To roll back, remove the loader line, or promote the previous deployment in Vercel.", "When something fails in production, check the Edge Function logs in Supabase first, then Vercel runtime logs.", "Before changing data, read first, change a small batch, verify, and ask before deleting anything permanently."], "body": "<ul><li><b>Ship a front-end change:</b> add or edit a <code>wxNN.js</code> file in GitHub and add its loader to <code>agents2.js</code>. Vercel redeploys in about 1 to 2 minutes. Hard-reload to see it.</li><li><b>A commit did not deploy:</b> make a tiny follow-up commit (a comment) to <code>agents2.js</code>.</li><li><b>Roll back:</b> remove the loader line, or in Vercel promote the previous deployment.</li><li><b>Something is wrong in production:</b> look at Edge Function logs in Supabase first, then Vercel runtime logs.</li><li><b>Change data safely:</b> read first, change a small batch, verify, and ask before deleting anything permanently.</li></ul>"}];
+  var L={
+   '00_home':['Welcome to WeAI','0:25'],'01_talent_search':['Talent Search','0:21'],'02_hot_lists':['Hot Lists','0:15'],
+   '03_jobs_kanban':['Jobs and the Kanban board','0:18'],'04_position_detail':['Position detail','0:34'],'05_job_descriptions':['Job descriptions','0:17'],
+   '06_candidates':['Candidates','0:22'],'07_gross_net':['Gross and net salary','0:16'],'08_technical_assessments':['Technical assessments','0:18'],
+   '09_deep_interviews':['Deep interviews','0:15'],'10_clients':['Clients','0:08'],'11_weai_assistant':['The WeAI assistant','0:16'],
+   '12_automations':['Automations','0:23'],'13_assessments_list':['Assessments list','0:15'],'14_intake_intelligence':['Intake and Intelligence','0:25'],
+   '15_client_view':['Client view','0:16'],'16_whatsapp':['WhatsApp','0:15']};
+  var MODS_R=[
+   ['Start here','Get oriented and see what changed since the videos were recorded.',['00_home','new']],
+   ['Find talent','Search the base, build hot lists and work with candidate profiles.',['01_talent_search','02_hot_lists','06_candidates']],
+   ['Run a position','From intake to a published job description, day to day.',['03_jobs_kanban','04_position_detail','14_intake_intelligence','05_job_descriptions']],
+   ['Assess and interview','Technical assessments and deep interviews, step by step.',['08_technical_assessments','13_assessments_list','09_deep_interviews']],
+   ['Clients and candidates','Share progress with clients and talk to candidates.',['10_clients','15_client_view','16_whatsapp']],
+   ['Tools and automation','Calculators, the assistant and what runs on its own.',['07_gross_net','11_weai_assistant','12_automations']],
+   ['Finish','Your day-1 checklist.',['checklist']]];
+  var NEWS=[['New look','One typeface and spacing across every screen, a Day / Night switch in the top bar.'],
+   ['Job description in the header','Open any position: the Job description pill sits under the title and opens the PDF in a preview inside the page.'],
+   ['Intake, Intelligence, Assessment','Cleaner cards. Intelligence explains its 3 steps: the AI reads the intake, proposes criteria, you approve.'],
+   ['Assessments list','Search by candidate, email or position, filter by status, select several rows and delete them in one go (asks for confirmation).'],
+   ['Candidates','Names are tidied on screen only (the database is not changed). Select candidates and use "Invite to apply..." to prepare a message per person; it copies or exports, it never sends by itself.'],
+   ['Client view','Moving a candidate to another stage in the client portal is instant.'],
+   ['WhatsApp','Messages, templates and attachments (images, audio, documents) from the candidate drawer; review the queue before anything is sent.'],
+   ['Background check','Candidates upload ID and CURP in a secure page; the recruiter owner gets an email with the verification result.']];
+  var TCHECK=['Watch or read the five technical lessons','Open the WeAI repository and find agents2.js and the wx files','Open the Supabase project and list the main tables','Open the Vercel project and find the latest deployment','Practice a rollback on paper: which line do you remove?'];
+  var MODS_T=[['Architecture','How WeAI is organized and how it was built.',['T01_architecture','T02_how_built']],
+   ['Data and automation','Where data lives and what runs on its own.',['T03_data_storage','T04_automations_domains']],
+   ['Operating WeAI','Ship, roll back and debug.',['T05_deploy_rollback','tcheck']]];
+
+  function ls(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+  function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function isAdm(){ try{ return /admin|lead/i.test(String(userRole)); }catch(e){ return false; } }
+  function descOf(k){ try{ for(var i=0;i<TRAINING_MODULES.length;i++){ if(TRAINING_MODULES[i].key===k) return TRAINING_MODULES[i].desc||''; } }catch(e){} return ''; }
+
   var css=
-  '.wx23-tabs{display:flex;gap:8px;margin:18px 0 6px;flex-wrap:wrap}'+
-  '.wx23-tab{font:600 14px '+F+';padding:10px 18px;border-radius:12px;border:1px solid #d9e2ee;background:#fff;color:#35506b;cursor:pointer}'+
-  '.wx23-tab small{display:block;font:400 12px '+F+';color:#6b7c90;margin-top:2px}'+
-  '.wx23-tab.on{background:#12263a;border-color:#12263a;color:#fff}.wx23-tab.on small{color:#c9d6e6}'+
-  '.wx23-sec{background:#fff;border:1px solid #d9e2ee;border-radius:16px;padding:22px 26px;margin:0 0 16px;max-width:980px}'+
-  '.wx23-sec h3{font:700 19px '+H+';color:#12263a;margin:0 0 6px}'+
-  '.wx23-sec p,.wx23-sec li{font:400 14.5px/1.65 '+F+';color:#35506b}'+
-  '.wx23-sec ul{margin:8px 0 0;padding-left:20px}.wx23-sec code{font:12.5px ui-monospace,Menlo,monospace;background:#eef3f9;border-radius:5px;padding:1px 6px;color:#12263a}'+
-  '.wx23-rack{display:flex;flex-direction:column;gap:8px;margin-top:12px}'+
-  '.wx23-row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:stretch}'+
-  '.wx23-lbl{border-radius:12px;background:#12263a;color:#fff;font:700 13px '+F+';display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;letter-spacing:.02em}'+
-  '.wx23-cells{display:flex;gap:8px;flex-wrap:wrap}'+
-  '.wx23-cell{flex:1 1 150px;border:1px solid #d9e2ee;background:#f6f9fd;border-radius:12px;padding:10px 12px;font:400 12.5px/1.45 '+F+';color:#35506b}'+
-  '.wx23-cell b{display:block;font:700 13.5px '+F+';color:#12263a;margin-bottom:2px}'+
-  '.wx23-tbl{width:100%;border-collapse:collapse;margin-top:10px;font:400 13.5px/1.5 '+F+'}'+
-  '.wx23-tbl th{text-align:left;font:700 11.5px '+F+';letter-spacing:.07em;text-transform:uppercase;color:#6b7c90;padding:8px 10px;border-bottom:1px solid #d9e2ee}'+
-  '.wx23-tbl td{padding:9px 10px;border-bottom:1px solid #eef3f9;color:#35506b;vertical-align:top}.wx23-tbl td:first-child{font-weight:600;color:#12263a;white-space:nowrap}'+
-  '.wx23-new{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}'+
-  '.wx23-new div{border:1px solid #d9e2ee;border-radius:12px;background:#f6f9fd;padding:12px 14px;font:400 13px/1.5 '+F+';color:#35506b}'+
-  '.wx23-new b{display:block;font:700 14px '+H+';color:#12263a;margin-bottom:2px}'+
-  '@media(max-width:800px){.wx23-row{grid-template-columns:1fr}}';
-  var st=document.createElement('style'); st.id='wx23-css'; st.textContent=css; document.head.appendChild(st);
+  '#wx23c{--ink:#12263a;--blue:#275AAA;--bd:#d9e2ee;--sf:#f6f9fd;--mut:#5b6b7e;--ok:#1f8a5b;font:400 14px/1.5 '+F+';color:var(--ink);max-width:1280px;margin:0 auto;padding:4px 0 40px}'+
+  '#wx23c *{box-sizing:border-box}'+
+  '#wx23c h1,#wx23c h2,#wx23c h3{font-family:'+H+';color:var(--ink);margin:0}'+
+  '#wx23c .hd{display:flex;align-items:center;gap:28px;padding:28px 32px;border-radius:20px;background:linear-gradient(135deg,#0d2f4f,#123f6b 60%,#1a5a8f);color:#fff;flex-wrap:wrap}'+
+  '#wx23c .hd .tx{flex:1 1 380px;min-width:0}'+
+  '#wx23c .hd .kick{font:600 11px '+F+';letter-spacing:.12em;text-transform:uppercase;opacity:.75}'+
+  '#wx23c .hd h1{font:700 30px/1.1 '+H+';color:#fff;margin:6px 0 8px;letter-spacing:-.01em}'+
+  '#wx23c .hd p{margin:0;max-width:62ch;opacity:.9;font-size:14.5px}'+
+  '#wx23c .hd .meta{display:flex;gap:18px;margin-top:14px;font-size:12.5px;opacity:.85;flex-wrap:wrap}'+
+  '#wx23c .ring{position:relative;width:92px;height:92px;flex:none}'+
+  '#wx23c .ring svg{transform:rotate(-90deg)}'+
+  '#wx23c .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 20px '+H+'}'+
+  '#wx23c .cta{background:#fff;color:#123f6b;border:0;border-radius:12px;padding:12px 20px;font:700 14px '+F+';cursor:pointer;white-space:nowrap}'+
+  '#wx23c .cta:hover{background:#eaf2fd}'+
+  '#wx23c .trk{display:inline-flex;gap:4px;background:rgba(255,255,255,.14);padding:4px;border-radius:12px;margin-top:16px}'+
+  '#wx23c .trk button{border:0;background:transparent;color:#fff;padding:7px 14px;border-radius:9px;font:600 13px '+F+';cursor:pointer}'+
+  '#wx23c .trk button.on{background:#fff;color:#123f6b}'+
+  '#wx23c .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;margin-top:22px;align-items:start}'+
+  '#wx23c .side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border:1px solid var(--bd);border-radius:16px;background:#fff}'+
+  '#wx23c .side>h3{font:700 16px '+H+';padding:16px 18px 12px;border-bottom:1px solid var(--bd)}'+
+  '#wx23c .mod{border-bottom:1px solid var(--bd)}'+
+  '#wx23c .mod:last-child{border-bottom:0}'+
+  '#wx23c .mh{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:var(--sf);border:0;padding:12px 18px;cursor:pointer;color:var(--ink);font:600 13.5px '+F+'}'+
+  '#wx23c .mh .n{flex:none;width:24px;height:24px;border-radius:50%;background:#e6effb;color:var(--blue);display:flex;align-items:center;justify-content:center;font:700 12px '+F+'}'+
+  '#wx23c .mh .t{flex:1;min-width:0}'+
+  '#wx23c .mh small{display:block;font:400 11.5px '+F+';color:var(--mut)}'+
+  '#wx23c .mh .ch{transition:transform .15s;color:var(--mut)}'+
+  '#wx23c .mod.closed .ch{transform:rotate(-90deg)}'+
+  '#wx23c .mod.closed .ls{display:none}'+
+  '#wx23c .les{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-left:3px solid transparent;padding:10px 18px;cursor:pointer;color:var(--ink);font:400 13px/1.35 '+F+'}'+
+  '#wx23c .les:hover{background:var(--sf)}'+
+  '#wx23c .les.cur{background:#eaf2fd;border-left-color:var(--blue)}'+
+  '#wx23c .les .ic{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid #b6c4d6;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}'+
+  '#wx23c .les.done .ic{background:var(--ok);border-color:var(--ok)}'+
+  '#wx23c .les .lt{flex:1;min-width:0}'+
+  '#wx23c .les .lm{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}'+
+  '#wx23c .main{min-width:0}'+
+  '#wx23c .pl{position:relative;background:#0b1b2b;border-radius:16px;overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}'+
+  '#wx23c .pl video{width:100%;height:100%;display:block;background:#000}'+
+  'html.wx4-night #wx23c .pl video{filter:hue-rotate(180deg) invert(1) contrast(1.1905)}'+
+  '#wx23c .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#cfe0f5;text-align:center;padding:24px;background:linear-gradient(135deg,#0d2f4f,#1a5a8f)}'+
+  '#wx23c .ph b{font:700 20px '+H+';color:#fff}'+
+  '#wx23c .rd{border:1px solid var(--bd);border-radius:16px;background:#fff;padding:28px 32px}'+
+  '#wx23c .bar{display:flex;align-items:center;gap:12px;margin:18px 0 6px;flex-wrap:wrap}'+
+  '#wx23c .bar .tt{flex:1 1 300px;min-width:0}'+
+  '#wx23c .bar .ov{font:600 11px '+F+';letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}'+
+  '#wx23c .bar h2{font:700 24px/1.2 '+H+';margin-top:2px}'+
+  '#wx23c .btn{border:1px solid var(--bd);background:#fff;color:var(--ink);border-radius:10px;padding:9px 14px;font:600 13px '+F+';cursor:pointer}'+
+  '#wx23c .btn:hover{background:var(--sf)}'+
+  '#wx23c .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}'+
+  '#wx23c .btn.pri:hover{background:#1f4a8c}'+
+  '#wx23c .btn.dn{background:#e8f6ef;border-color:#a8dcc3;color:var(--ok)}'+
+  '#wx23c .btn[disabled]{opacity:.4;cursor:default}'+
+  '#wx23c .tabs{display:flex;gap:22px;border-bottom:1px solid var(--bd);margin-top:14px}'+
+  '#wx23c .tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 0;font:600 14px '+F+';color:var(--mut);cursor:pointer;margin-bottom:-1px}'+
+  '#wx23c .tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}'+
+  '#wx23c .pn{padding:18px 2px;line-height:1.65;max-width:78ch}'+
+  '#wx23c .pn p{margin:0 0 12px}'+
+  '#wx23c .pn ul{margin:0 0 12px;padding-left:20px}#wx23c .pn li{margin:5px 0}'+
+  '#wx23c .pn code{background:#eef3fa;border-radius:5px;padding:1px 6px;font-size:12.5px}'+
+  '#wx23c .pn .nw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}'+
+  '#wx23c .pn .nw div{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px 16px}'+
+  '#wx23c .pn .nw b{display:block;font:700 14.5px '+H+';margin-bottom:3px}'+
+  '#wx23c .tbl{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 12px}'+
+  '#wx23c .tbl th,#wx23c .tbl td{border:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top}'+
+  '#wx23c .tbl th{background:var(--sf)}'+
+  '#wx23c .wx23-rack{display:flex;flex-direction:column;gap:10px;margin:14px 0}'+
+  '#wx23c .wx23-row{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:stretch}'+
+  '#wx23c .wx23-lbl{background:#123f6b;color:#fff;border-radius:12px;padding:12px;font:700 13px '+H+';display:flex;align-items:center}'+
+  '#wx23c .wx23-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}'+
+  '#wx23c .wx23-cell{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45}'+
+  '#wx23c .wx23-cell b{display:block;font-size:13px;margin-bottom:2px}'+
+  '#wx23c .cue{display:flex;gap:12px;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:13.5px}'+
+  '#wx23c .cue:hover{background:var(--sf)}#wx23c .cue.on{background:#eaf2fd}'+
+  '#wx23c .cue i{font-style:normal;color:var(--mut);font-size:12px;min-width:38px;padding-top:1px;font-variant-numeric:tabular-nums}'+
+  '#wx23c .ck{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer}'+
+  '#wx23c .ck input{margin-top:3px;width:18px;height:18px;accent-color:var(--blue)}'+
+  '#wx23c .nv{display:flex;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap}'+
+  '#wx23c .tr-checklist{margin:0!important}'+
+  '@media(max-width:980px){#wx23c .grid{grid-template-columns:1fr}#wx23c .side{position:static;max-height:none}#wx23c .main{order:-1}#wx23c .hd{padding:22px}#wx23c .hd h1{font-size:25px}#wx23c .pn .nw{grid-template-columns:1fr}#wx23c .wx23-row{grid-template-columns:1fr}#wx23c .rd{padding:20px}}';
+  var st=document.createElement('style'); st.id='wx23-css2'; st.textContent=css; document.head.appendChild(st);
 
-  function isLead(){ try{ return /admin|lead/i.test(String(userRole)); }catch(e){ return false; } }
+  var S={track:'recruiters',cur:null,tab:'about',closed:{},keep:null};
 
-  var NEWBLOCK='<div class="wx23-sec" id="wx23-new"><h3>What is new since the videos were recorded</h3><p>The videos below show the earlier look of the platform; the steps are the same. These are the changes to know about:</p><div class="wx23-new">'+
-  '<div><b>New look</b>One typeface and spacing across every screen, a Day / Night switch in the top bar.</div>'+
-  '<div><b>Job description in the header</b>Open any position: the Job description pill sits under the title and opens the PDF in a preview inside the page.</div>'+
-  '<div><b>Intake, Intelligence, Assessment</b>Cleaner cards. Intelligence explains its 3 steps: the AI reads the intake, proposes criteria, you approve.</div>'+
-  '<div><b>Assessments list</b>Search by candidate, email or position, filter by status, select several rows and delete them in one go (asks for confirmation).</div>'+
-  '<div><b>Candidates</b>Names are tidied on screen only (the database is not changed). Select candidates and use "Invite to apply..." to prepare a message per person; it copies or exports, it never sends by itself.</div>'+
-  '<div><b>Client view</b>Moving a candidate to another stage in the client portal is instant.</div>'+
-  '<div><b>WhatsApp</b>Messages, templates and attachments (images, audio, documents) from the candidate drawer; review the queue before anything is sent.</div>'+
-  '<div><b>Background check</b>Candidates upload ID and CURP in a secure page; the recruiter owner gets an email with the verification result.</div>'+
-  '</div></div>';
+  function lessons(track){
+    var mods=track==='technical'?MODS_T:MODS_R, out=[];
+    mods.forEach(function(m,mi){ m[2].forEach(function(k){
+      var o={key:k,mod:mi,track:track};
+      if(track==='technical'){
+        if(k==='tcheck'){o.title='Technical day-1 checklist';o.dur='';o.kind='tcheck';}
+        else{ var t=TECH.filter(function(x){return x.key===k;})[0]; o.title=t.title;o.dur=t.dur;o.kind='tech';o.t=t; }
+      }else if(k==='new'){o.title='What is new since the videos were recorded';o.dur='2 min read';o.kind='new';}
+      else if(k==='checklist'){o.title='Your day-1 checklist';o.dur='';o.kind='checklist';}
+      else{ o.title=L[k][0];o.dur=L[k][1];o.kind='video'; }
+      out.push(o);
+    });});
+    return out;
+  }
+  function doneSet(){ return ls('weai_course_done',[]); }
+  function isDone(l){ return doneSet().indexOf(l.track+':'+l.key)>=0; }
+  function setDone(l,v){ var d=doneSet(),id=l.track+':'+l.key,i=d.indexOf(id); if(v&&i<0)d.push(id); if(!v&&i>=0)d.splice(i,1); lsSet('weai_course_done',d); }
+  function pct(track){ var a=lessons(track); if(!a.length) return 0; var n=a.filter(isDone).length; return Math.round(n*100/a.length); }
 
-  function tr(a,b){ return '<tr><td>'+a+'</td><td>'+b+'</td></tr>'; }
-  var TECH=
-  '<div class="wx23-sec"><h3>What WeAI is</h3><p>WeAI is Wexpand\'s recruiting platform: one Postgres database, a set of server functions that do the AI and integration work, and a plain web front end. There is no separate API server and no build step. The browser talks directly to Supabase, and the AI and external services run as Edge Functions.</p></div>'+
-  '<div class="wx23-sec"><h3>The rack: what runs where</h3><p>Read it top to bottom: a request starts with a person and ends in a database row or an outside service.</p><div class="wx23-rack">'+
-    '<div class="wx23-row"><div class="wx23-lbl">People</div><div class="wx23-cells"><div class="wx23-cell"><b>Recruiters and leads</b>Sign in with Google at the WeAI web app.</div><div class="wx23-cell"><b>Candidates</b>Careers site, video interview, background-check and portfolio pages; WhatsApp and email.</div><div class="wx23-cell"><b>Clients</b>Private client-view link with a per-position token.</div></div></div>'+
-    '<div class="wx23-row"><div class="wx23-lbl">Front end (Vercel)</div><div class="wx23-cells"><div class="wx23-cell"><b>WeAI app</b>Single <code>index.html</code> plus patch files <code>wx*.js</code> loaded from <code>agents2.js</code>.</div><div class="wx23-cell"><b>Careers site</b>Public vacancies and apply form.</div><div class="wx23-cell"><b>Client view</b>Separate project; shows only candidates marked visible.</div><div class="wx23-cell"><b>Video interviews</b>Candidate recording app.</div></div></div>'+
-    '<div class="wx23-row"><div class="wx23-lbl">Backend (Supabase)</div><div class="wx23-cells"><div class="wx23-cell"><b>Postgres + pgvector</b>All data, RLS on every table, embeddings for matching.</div><div class="wx23-cell"><b>Edge Functions</b>About 70 Deno functions: parsing, scoring, emails, WhatsApp, client view.</div><div class="wx23-cell"><b>Auth</b>Google sign-in; roles admin, lead, recruiter.</div><div class="wx23-cell"><b>Storage</b>Buckets for CVs, assessment PDFs, portfolios, WhatsApp media.</div><div class="wx23-cell"><b>Scheduled jobs</b>About 28 pg_cron jobs call functions on a timer.</div></div></div>'+
-    '<div class="wx23-row"><div class="wx23-lbl">Outside services</div><div class="wx23-cells"><div class="wx23-cell"><b>Gemini</b>CV reading, fit scoring, assessment generation.</div><div class="wx23-cell"><b>Gmail</b>Candidate and recruiter emails.</div><div class="wx23-cell"><b>WhatsApp Cloud API</b>Messages and media, webhook back into Supabase.</div><div class="wx23-cell"><b>Hireflix, RecruitCRM, ReadWe</b>Video, legacy CRM sync, meeting transcripts.</div></div></div>'+
-  '</div></div>'+
-  '<div class="wx23-sec"><h3>How it was built</h3><ul>'+
-    '<li><b>Front end:</b> vanilla JavaScript, no framework. The base is one large <code>index.html</code>. Every later improvement ships as a small file <code>wxNN.js</code> that <code>agents2.js</code> loads at startup. Removing its loader line is the rollback for that patch.</li>'+
-    '<li><b>Data access:</b> the browser calls Supabase with <code>sb.from</code>, <code>sb.rpc</code> and <code>sb.functions.invoke</code>. Security lives in the database (RLS and security-definer functions), not in the page.</li>'+
-    '<li><b>AI work:</b> Edge Functions in Deno. They read candidate data, call Gemini, and write results back (match scores, summaries, assessment content). Everything the AI produces is a draft a person approves.</li>'+
-    '<li><b>Model:</b> a trained scoring model with recruiter feedback; <code>model_versions</code> keeps each retrain, which runs monthly.</li>'+
-    '<li><b>Schema changes:</b> applied as named migrations in Supabase, never by hand-editing production tables.</li>'+
-  '</ul></div>'+
-  '<div class="wx23-sec"><h3>Where each thing is stored</h3><table class="wx23-tbl"><tr><th>Data</th><th>Where</th></tr>'+
-    tr('Candidates, applications, positions','Postgres tables <code>candidates</code>, <code>applications</code>, <code>positions</code>; stage changes are logged with who and when.')+
-    tr('Skills and matching','<code>skills</code>, <code>skill_aliases</code>, <code>candidate_skills</code>; embeddings in pgvector columns; scores in <code>application_match</code>.')+
-    tr('CVs and portfolios','Supabase Storage bucket for CV uploads (public URLs).')+
-    tr('Assessment PDFs, WTIM, matrix','Storage bucket for assessment documents; the URL is saved on the application.')+
-    tr('Job description PDF','Public Storage URL saved on the position.')+
-    tr('WhatsApp media','Private bucket; sent with short-lived signed URLs.')+
-    tr('Video interviews','Interview submissions table and Hireflix links.')+
-    tr('Settings and platform notes','<code>app_settings</code> and <code>platform_updates</code>.')+
-    tr('Secrets and API keys','Supabase Edge Function secrets and Vercel environment variables. Never in code, chat or the database.')+
-    tr('Confidential positions','Separate protected tables; hidden from users without access.')+
-  '</table></div>'+
-  '<div class="wx23-sec"><h3>What runs on its own</h3><ul>'+
-    '<li>Every 30 minutes: search and matching refresh, CV fit scoring for recent applications.</li>'+
-    '<li>Hourly: reminder emails. Daily: RecruitCRM sync. Monthly: scoring model retrain.</li>'+
-    '<li>Webhooks: WhatsApp messages in, welcome email when an application is created.</li>'+
-    '<li>Rule: nothing messages real candidates unless a person reviewed and approved it.</li>'+
-  '</ul></div>'+
-  '<div class="wx23-sec"><h3>Domains</h3><table class="wx23-tbl"><tr><th>Address</th><th>What it is</th></tr>'+
-    tr('weai.wexpandmx.com','The recruiting app for the team.')+
-    tr('careerspipeline.wexpandmx.com','Public careers site and apply flow.')+
-    tr('candidatepipeline.wexpandmx.com','Client view (candidates shared with a client).')+
-    tr('bgc.wexpandmx.com','Background-check portal for candidates.')+
-  '</table></div>'+
-  '<div class="wx23-sec"><h3>Runbook: the things you will actually do</h3><ul>'+
-    '<li><b>Ship a front-end change:</b> add or edit a <code>wxNN.js</code> file in GitHub and add its loader to <code>agents2.js</code>. Vercel redeploys in about 1 to 2 minutes. Hard-reload to see it.</li>'+
-    '<li><b>A commit did not deploy:</b> make a tiny follow-up commit (a comment) to <code>agents2.js</code>.</li>'+
-    '<li><b>Roll back:</b> remove the loader line, or in Vercel promote the previous deployment.</li>'+
-    '<li><b>Something is wrong in production:</b> look at Edge Function logs in Supabase first, then Vercel runtime logs.</li>'+
-    '<li><b>Change data safely:</b> read first, change a small batch, verify, and ask before deleting anything permanently.</li>'+
-  '</ul></div>'+
-  '<div class="wx23-sec"><h3>Technical day-1 checklist</h3><ul>'+
-    '<li>Sign in, open a position and read its 5 tabs; open the same data in Supabase to see the tables behind each tab.</li>'+
-    '<li>Open <code>agents2.js</code> in GitHub and follow one patch file from loader to screen.</li>'+
-    '<li>Find one Edge Function in Supabase and read its logs for a real run.</li>'+
-    '<li>Read the project documents: current architecture, target architecture, gap analysis and roadmap.</li>'+
-    '<li>Ask your lead before touching anything that sends messages or deletes data.</li>'+
-  '</ul></div>';
+  function parseVTT(txt){
+    var cues=[],blocks=txt.replace(/\r/g,'').split(/\n\n+/);
+    blocks.forEach(function(b){ var ln=b.split('\n'),i=0; while(i<ln.length&&ln[i].indexOf('-->')<0)i++; if(i>=ln.length)return;
+      var m=ln[i].match(/(?:(\d+):)?(\d+):(\d+)[.,](\d+)/); if(!m)return;
+      var t=(+m[1]||0)*3600+(+m[2])*60+(+m[3])+(+m[4])/1000; cues.push({t:t,x:ln.slice(i+1).join(' ')}); });
+    return cues;
+  }
+  function cuesFor(l){
+    if(l.kind==='tech'){ return (l.t.say||[]).map(function(x,i){return {t:-1,x:x};}); }
+    try{ var u=TRAINING_SUBS[l.key]; if(!u) return []; var b=u.split(',')[1]; var bin=atob(b); var txt; try{ txt=decodeURIComponent(escape(bin)); }catch(e){ txt=bin; } return parseVTT(txt); }catch(e){ return []; }
+  }
+  function fmt(s){ s=Math.floor(s); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
 
-  function setHero(track){
-    var h=document.querySelector('.content .tr-hero'); if(!h) return;
-    var t=h.querySelector('h1,h2,h3'), p=h.querySelector('p');
-    if(track==='tech'){
-      if(t) t.textContent='Technical onboarding';
-      if(p) p.textContent='How WeAI is built, where everything lives, what runs by itself, and how to change or roll back safely. For the people who maintain the platform.';
-    } else {
-      if(t) t.textContent='Recruiter onboarding';
-      if(p) p.textContent='How to use WeAI day to day: what each module does and a narrated video of every screen. Watch it once, then use it as a reference.';
+  function ringSVG(p){ var r=40,c=2*Math.PI*r; return '<svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="'+r+'" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="8"/><circle cx="46" cy="46" r="'+r+'" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-p/100)).toFixed(1)+'"/></svg><b>'+p+'%</b>'; }
+
+  function sidebar(all){
+    var mods=S.track==='technical'?MODS_T:MODS_R, h='<h3>Course content</h3>';
+    mods.forEach(function(m,mi){
+      var ls_=all.filter(function(l){return l.mod===mi;}), dn=ls_.filter(isDone).length;
+      var hasCur=ls_.some(function(l){return l.key===S.cur;});
+      var closed=(S.closed[S.track+mi]===undefined)?!hasCur:S.closed[S.track+mi];
+      h+='<div class="mod'+(closed?' closed':'')+'"><button class="mh" data-m="'+mi+'"><span class="n">'+(mi+1)+'</span><span class="t">'+esc(m[0])+'<small>'+dn+' / '+ls_.length+' completed</small></span><span class="ch">&#9662;</span></button><div class="ls">';
+      ls_.forEach(function(l){
+        var meta=(l.kind==='video'||l.kind==='tech')?'Video &middot; '+l.dur:(l.dur?'Reading &middot; '+l.dur:'Checklist');
+        h+='<button class="les'+(l.key===S.cur?' cur':'')+(isDone(l)?' done':'')+'" data-k="'+l.key+'"><span class="ic">'+(isDone(l)?'&#10003;':'')+'</span><span class="lt">'+esc(l.title)+'<span class="lm">'+meta+'</span></span></button>';
+      });
+      h+='</div></div>';
+    });
+    return h;
+  }
+
+  function bodyFor(l){
+    if(l.kind==='new'){ var h='<div class="rd"><p>The videos show the earlier look of the platform; the steps are the same. These are the changes to know about:</p><div class="pn" style="padding:0"><div class="nw">'; NEWS.forEach(function(n){h+='<div><b>'+esc(n[0])+'</b>'+esc(n[1])+'</div>';}); return h+'</div></div></div>'; }
+    if(l.kind==='tcheck'){ var c=ls('weai_tech_check',[]),h2='<div class="rd"><h3 style="margin-bottom:6px">Technical day-1 checklist</h3>'; TCHECK.forEach(function(t,i){ h2+='<label class="ck"><input type="checkbox" data-t="'+i+'"'+(c.indexOf(i)>=0?' checked':'')+'><span>'+esc(t)+'</span></label>'; }); return h2+'</div>'; }
+    if(l.kind==='checklist'){ return '<div class="rd" id="wx23ck"></div>'; }
+    return '';
+  }
+
+  function render(root){
+    var all=lessons(S.track);
+    if(!S.cur||!all.some(function(l){return l.key===S.cur;})) S.cur=ls('weai_course_cur_'+S.track,null)||all[0].key;
+    if(!all.some(function(l){return l.key===S.cur;})) S.cur=all[0].key;
+    var idx=0; all.forEach(function(l,i){ if(l.key===S.cur) idx=i; }); var l=all[idx];
+    lsSet('weai_course_cur_'+S.track,S.cur); lsSet('weai_training_track',S.track);
+    var p=pct(S.track), tn=S.track==='technical', mods=tn?MODS_T:MODS_R;
+    var first=all.filter(function(x){return !isDone(x);})[0];
+    var h='<div class="hd"><div class="tx"><div class="kick">'+(tn?'Technical onboarding':'Recruiter onboarding')+'</div><h1>'+(tn?'How WeAI is built and run':'Work in WeAI from day one')+'</h1><p>'+(tn?'For the people who maintain the platform: the architecture, where each thing is stored, what runs on its own and how to ship, roll back and debug.':'Short videos on every part of the platform, in order. Watch at your own pace and mark each lesson complete.')+'</p><div class="meta"><span>'+mods.length+' modules</span><span>'+all.length+' lessons</span><span>'+all.filter(isDone).length+' completed</span></div>'+
+      (isAdm()?'<div class="trk"><button data-tr="recruiters" class="'+(!tn?'on':'')+'">Recruiters</button><button data-tr="technical" class="'+(tn?'on':'')+'">Technical team</button></div>':'')+
+      '</div><div class="ring">'+ringSVG(p)+'</div>'+(first?'<button class="cta" id="wx23go">'+(p?'Continue':'Start course')+'</button>':'')+'</div>';
+    h+='<div class="grid"><div class="main"><div id="wx23stage"></div><div class="bar"><div class="tt"><div class="ov">Module '+(l.mod+1)+' &middot; Lesson '+(idx+1)+' of '+all.length+'</div><h2>'+esc(l.title)+'</h2></div><button class="btn'+(isDone(l)?' dn':' pri')+'" id="wx23mk">'+(isDone(l)?'&#10003; Completed':'Mark as complete')+'</button></div>';
+    var video=(l.kind==='video'||l.kind==='tech');
+    if(video){ h+='<div class="tabs"><button data-tab="about" class="'+(S.tab==='about'?'on':'')+'">About</button><button data-tab="tr" class="'+(S.tab==='tr'?'on':'')+'">'+(l.kind==='tech'?'Narration':'Transcript')+'</button></div><div class="pn" id="wx23pn"></div>'; }
+    h+='<div class="nv"><button class="btn" id="wx23pv"'+(idx===0?' disabled':'')+'>&larr; Previous</button><button class="btn pri" id="wx23nx"'+(idx===all.length-1?' disabled':'')+'>Next &rarr;</button></div></div><div class="side">'+sidebar(all)+'</div></div>';
+    root.innerHTML=h;
+    /* stage */
+    var stg=root.querySelector('#wx23stage');
+    if(video){
+      var base=l.key, v=document.createElement('video');
+      v.controls=true; v.preload='metadata'; v.setAttribute('playsinline',''); v.poster='/training/img/'+base+'.jpg'; v.src='/training/media/'+base+'.mp4';
+      var pl=document.createElement('div'); pl.className='pl'; pl.appendChild(v); stg.appendChild(pl);
+      v.addEventListener('error',function(){ if(l.kind==='tech'){ v.style.display='none'; var ph=document.createElement('div'); ph.className='ph'; ph.innerHTML='<b>Video coming soon</b><span>Read the lesson below in the meantime.</span>'; pl.appendChild(ph); } },true);
+      v.addEventListener('ended',function(){ setDone(l,true); if(idx<all.length-1){ S.cur=all[idx+1].key; S.tab='about'; S.autoplay=1; render(root); } else render(root); });
+      var cues=cuesFor(l); v.addEventListener('timeupdate',function(){ var n=root.querySelectorAll('.cue'); if(!n.length||cues[0].t<0)return; var a=-1; cues.forEach(function(c,i){ if(v.currentTime>=c.t)a=i; }); n.forEach(function(e,i){ e.classList.toggle('on',i===a); }); });
+      root.__v=v; if(S.autoplay){ S.autoplay=0; try{ var pr=v.play(); if(pr&&pr.catch)pr.catch(function(){}); }catch(e){} }
+    }else{ stg.innerHTML=bodyFor(l); }
+    if(l.kind==='checklist'){ var box=root.querySelector('#wx23ck'); if(box&&S.keep){ box.appendChild(S.keep); S.keep.style.display=''; } }
+    if(l.kind==='tcheck'){ root.querySelectorAll('input[data-t]').forEach(function(i){ i.onchange=function(){ var c=ls('weai_tech_check',[]),n=+i.getAttribute('data-t'),j=c.indexOf(n); if(i.checked&&j<0)c.push(n); if(!i.checked&&j>=0)c.splice(j,1); lsSet('weai_tech_check',c); }; }); }
+    if(video) panel(root,l);
+    wire(root,all,idx);
+  }
+  function panel(root,l){
+    var pn=root.querySelector('#wx23pn'); if(!pn) return;
+    if(S.tab==='about'){
+      var d=l.kind==='tech'?l.t.desc:descOf(l.key);
+      pn.innerHTML=(d?'<p>'+esc(d)+'</p>':'')+(l.kind==='tech'?l.t.body:'');
+    }else{
+      var cues=cuesFor(l), h='';
+      if(!cues.length) h='<p>No transcript for this lesson.</p>';
+      cues.forEach(function(c,i){ h+='<div class="cue" data-i="'+i+'">'+(c.t>=0?'<i>'+fmt(c.t)+'</i>':'<i>'+(i+1)+'</i>')+'<span>'+esc(c.x)+'</span></div>'; });
+      pn.innerHTML=h;
+      pn.querySelectorAll('.cue').forEach(function(e){ e.onclick=function(){ var c=cues[+e.getAttribute('data-i')]; if(c&&c.t>=0&&root.__v){ root.__v.currentTime=c.t; try{root.__v.play();}catch(x){} } }; });
     }
   }
-  function show(track){
-    var c=document.querySelector('.content'); if(!c) return;
-    [].slice.call(c.children).forEach(function(e){
-      if(e.classList.contains('tr-hero')||e.id==='wx23-tabs') return;
-      if(e.id==='wx23-tech') e.style.display=(track==='tech')?'':'none';
-      else e.style.display=(track==='tech')?'none':'';
-    });
-    [].slice.call(document.querySelectorAll('.wx23-tab')).forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-t')===track); });
-    setHero(track);
-    try{ localStorage.setItem('weai_training_track',track); }catch(e){}
+  function wire(root,all,idx){
+    function go(k){ S.cur=k; S.tab='about'; render(root); try{ root.scrollIntoView({block:'start'}); }catch(e){} }
+    root.querySelectorAll('.les').forEach(function(b){ b.onclick=function(){ go(b.getAttribute('data-k')); }; });
+    root.querySelectorAll('.mh').forEach(function(b){ b.onclick=function(){ var m=b.getAttribute('data-m'),key=S.track+m,cl=b.parentNode.classList.contains('closed'); S.closed[key]=!cl; b.parentNode.classList.toggle('closed'); }; });
+    root.querySelectorAll('[data-tr]').forEach(function(b){ b.onclick=function(){ S.track=b.getAttribute('data-tr'); S.cur=null; render(root); }; });
+    root.querySelectorAll('[data-tab]').forEach(function(b){ b.onclick=function(){ S.tab=b.getAttribute('data-tab'); render(root); }; });
+    var mk=root.querySelector('#wx23mk'); if(mk) mk.onclick=function(){ setDone(all[idx],!isDone(all[idx])); render(root); };
+    var nx=root.querySelector('#wx23nx'); if(nx) nx.onclick=function(){ setDone(all[idx],true); go(all[idx+1].key); };
+    var pv=root.querySelector('#wx23pv'); if(pv) pv.onclick=function(){ go(all[idx-1].key); };
+    var gb=root.querySelector('#wx23go'); if(gb) gb.onclick=function(){ var f=all.filter(function(x){return !isDone(x);})[0]; if(f) go(f.key); };
   }
-  window.wx23Show=show;
 
-  window.renderTraining=function(){
-    var r=orig.apply(this,arguments);
-    try{
-      var c=document.querySelector('.content'), hero=c&&c.querySelector('.tr-hero'); if(!hero) return r;
-      if(!document.getElementById('wx23-tabs')){
-        var lead=isLead();
-        var tabs=document.createElement('div'); tabs.id='wx23-tabs'; tabs.className='wx23-tabs';
-        tabs.innerHTML='<button class="wx23-tab on" data-t="rec" onclick="wx23Show(\'rec\')">Recruiters<small>Using the platform</small></button>'+(lead?'<button class="wx23-tab" data-t="tech" onclick="wx23Show(\'tech\')">Technical team<small>Architecture and operations</small></button>':'');
-        hero.parentNode.insertBefore(tabs,hero.nextSibling);
-        var neu=document.createElement('div'); neu.innerHTML=NEWBLOCK;
-        var cl=c.querySelector('.tr-checklist'); if(cl) cl.parentNode.insertBefore(neu.firstChild,cl.nextSibling);
-        if(lead){ var tech=document.createElement('div'); tech.id='wx23-tech'; tech.style.display='none'; tech.innerHTML=TECH; c.appendChild(tech); }
-      }
-      var want='rec'; try{ want=localStorage.getItem('weai_training_track')||'rec'; }catch(e){}
-      if(want==='tech'&&!isLead()) want='rec';
-      show(want);
-    }catch(e){ try{console.warn('wx23',e);}catch(_e){} }
-    return r;
-  };
+  function build(){
+    var c=document.querySelector('.content'); if(!c) return;
+    var old=c.querySelector('.tr-checklist');
+    if(old){ S.keep=old; }
+    var root=document.getElementById('wx23c');
+    if(!root){ root=document.createElement('div'); root.id='wx23c'; }
+    var kids=Array.prototype.slice.call(c.children);
+    kids.forEach(function(k){ if(k!==root && k!==S.keep) k.style.display='none'; });
+    if(S.keep && S.keep.parentNode===c) c.removeChild(S.keep);
+    if(root.parentNode!==c) c.insertBefore(root,c.firstChild);
+    var tr=ls('weai_training_track','recruiters'); S.track=(tr==='technical'&&isAdm())?'technical':'recruiters'; if(!isAdm()) S.track='recruiters';
+    render(root);
+  }
+  var orig=window.renderTraining;
+  if(typeof orig==='function'){
+    window.renderTraining=function(){ var r; try{ var rt=document.getElementById('wx23c'); if(rt&&rt.parentNode) rt.parentNode.removeChild(rt); }catch(e){} try{ r=orig.apply(this,arguments); }catch(e){ console.warn('wx23 orig',e); } try{ build(); }catch(e){ console.warn('wx23',e); } return r; };
+  }
+  window.wx23Show=function(){};
 })();
