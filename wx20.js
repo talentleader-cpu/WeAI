@@ -3,7 +3,7 @@
   if(window.__wx20) return; window.__wx20=1;
   var sel={}; /* id -> {name,email,phone} */
   var css=
-  '.ac-tbl td[data-k="Name"] b,.ac-nm{font-family:"Instrument Sans",system-ui,sans-serif!important;font-weight:650!important;font-size:14.5px!important;letter-spacing:0!important;text-transform:none!important;color:#12263a;line-height:1.25}'+
+  '.ac-tbl td > b,.ac-tbl td[data-k="Name"] b,.ac-nm{font-family:"Instrument Sans",system-ui,sans-serif!important;font-weight:650!important;font-size:14.5px!important;letter-spacing:0!important;text-transform:none!important;color:#12263a;line-height:1.25}'+
   '.ac-tbl td[data-k="Name"] .wx20-nm{display:inline-flex;align-items:center;gap:10px}'+
   '.ac-tbl tr.row td{vertical-align:middle}'+
   '.ac-tbl tr.row:hover td{background:#f6f9fe}'+
@@ -68,7 +68,7 @@
   function decorate(el,isCard){
     el.setAttribute('data-wx20','1');
     var i=idxOf(el), d=rowsData()[i]; if(!d) return;
-    var nmEl=isCard?el.querySelector('.ac-nm'):el.querySelector('td[data-k="Name"] b');
+    var nmEl=isCard?el.querySelector('.ac-nm'):el.querySelector('td > b');
     if(nmEl){ var c=clean(d.full_name); nmEl.title=d.full_name||''; if(c){ nmEl.textContent=c; } else { nmEl.textContent=d.email?d.email.split('@')[0]:'No name'; nmEl.classList.add('wx20-pend'); } }
     var lab=document.createElement('label'); lab.className='wx20-ck'; lab.title='Select';
     var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!sel[d.id]; lab.appendChild(cb);
@@ -76,7 +76,7 @@
     cb.addEventListener('change',function(){ if(cb.checked) sel[d.id]={name:clean(d.full_name)||'',email:d.email||'',phone:d.phone||''}; else delete sel[d.id]; el.classList.toggle('wx20-on',cb.checked); upd(); });
     el.classList.toggle('wx20-on',!!sel[d.id]);
     if(isCard){ el.appendChild(lab); }
-    else { var td=el.querySelector('td[data-k="Name"]'); if(td&&nmEl){ var w=document.createElement('span'); w.className='wx20-nm'; td.insertBefore(w,nmEl); w.appendChild(lab); w.appendChild(nmEl); } }
+    else { var td=nmEl?nmEl.parentElement:null; if(td&&nmEl){ var w=document.createElement('span'); w.className='wx20-nm'; td.insertBefore(w,nmEl); w.appendChild(lab); w.appendChild(nmEl); } }
   }
 
   function count(){ return Object.keys(sel).length; }
