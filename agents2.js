@@ -1,4 +1,4 @@
-(function(){try{var x=document.createElement('script');x.src='/wx23.js'+String.fromCharCode(63)+'v=1';x.defer=true;document.head.appendChild(x);}catch(e){}})();
+(function(){try{var x=document.createElement('script');x.src='/wx23.js'+String.fromCharCode(63)+'v=3';x.defer=true;document.head.appendChild(x);}catch(e){}})();
 /* wx22 */
 (function(){try{var x=document.createElement('script');x.src='/wx22.js'+String.fromCharCode(63)+'v=1';x.defer=true;document.head.appendChild(x);}catch(e){}})();
 (function(){try{var x=document.createElement('script');x.src='/wx21.js'+String.fromCharCode(63)+'v=1';x.defer=true;document.head.appendChild(x);}catch(e){}})();
