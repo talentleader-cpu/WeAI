@@ -107,5 +107,5 @@
   var tm=null;
   function scan(){ var t=findTable(); if(t&&!t.getAttribute('data-wx19')){ try{ enhance(t); }catch(e){ console.log('wx19',e); } } }
   var obs=new MutationObserver(function(){ clearTimeout(tm); tm=setTimeout(function(){ obs.disconnect(); try{scan();}catch(e){} obs.observe(document.body,{childList:true,subtree:true}); },150); });
-  obs.observe(document.body,{childList:true,subtree:true}); scan();
+  obs.observe(document.body,{childList:true,subtree:true}); scan(); setInterval(function(){ try{scan();}catch(e){} },1200);
 })();
