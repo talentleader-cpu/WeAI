@@ -4,7 +4,7 @@
   var F='"Instrument Sans",system-ui,sans-serif', H='"Bricolage Grotesque","Instrument Sans",sans-serif';
   var css=
   '#pwBody{--wx22-b:#d9e2ee;--wx22-s:#f6f9fd;--wx22-ink:#12263a;--wx22-mut:#5b6b7e;--wx22-blue:#275AAA}'+
-  '#pwBody .ik-wrap,#pwBody .pi-wrap,#pwBody .ab-wrap{max-width:1040px!important;width:100%!important;margin:0 auto!important}'+
+  '#pwBody .ik-wrap,#pwBody .pi-wrap,#pwBody .ab-wrap{max-width:none!important;width:100%!important;margin:0!important}'+
   '#pwBody input:not([type=checkbox]):not([type=radio]):not([type=range]),#pwBody textarea,#pwBody select{font-family:'+F+'!important;font-size:14px!important;line-height:1.45;color:var(--wx22-ink);border:1px solid var(--wx22-b)!important;border-radius:10px!important;background:#fff;padding:10px 12px;transition:border-color .15s,box-shadow .15s}'+
   '#pwBody input:focus,#pwBody textarea:focus,#pwBody select:focus{outline:0;border-color:var(--wx22-blue)!important;box-shadow:0 0 0 3px rgba(39,90,170,.14)}'+
   '#pwBody textarea{min-height:78px;resize:vertical}'+
@@ -32,8 +32,8 @@
   '#pwBody .ov-cell{background:var(--wx22-s);border:1px solid var(--wx22-b);border-radius:14px;padding:14px 16px;min-width:0}'+
   '#pwBody .ov-cell *:first-child{font:600 11px '+F+';letter-spacing:.08em;text-transform:uppercase;color:var(--wx22-mut)}'+
   '#pwBody .pw-div{display:none!important}'+
-  '#pwBody>h3,#pwBody .pw-head~h3{font:700 18px '+H+';color:var(--wx22-ink);margin:26px 0 10px}'+
-  '#pwBody>h3+p{background:#fff;border:1px solid var(--wx22-b);border-radius:16px;padding:20px 24px;font:400 14.5px/1.7 '+F+';color:#24384d;max-width:none;white-space:pre-line}'+
+  '#pwBody .pw-head>h3,#pwBody>h3{font:700 18px '+H+';color:var(--wx22-ink);margin:26px 0 10px}'+
+  '#pwBody .pw-head>h3+p,#pwBody>h3+p{background:#fff;border:1px solid var(--wx22-b);border-radius:16px;padding:20px 24px;font:400 14.5px/1.7 '+F+';color:#24384d;max-width:none;white-space:pre-line}'+
   '@media(max-width:900px){#wx22-steps{grid-template-columns:1fr}#pwBody .ov-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}'+
   'html.wx4-night #wx22-steps div{background:#fff}';
   var st=document.createElement('style'); st.id='wx22-css'; st.textContent=css; document.head.appendChild(st);
