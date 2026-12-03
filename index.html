@@ -3362,8 +3362,8 @@ function renderTraining(){
       <div class="tr-head"><span class="tr-idx">${idx}</span><h3>${esc(m.title)}</h3></div>
       <p class="tr-desc">${m.desc}</p>
       <div class="tr-vid">
-        <video controls preload="metadata" poster="training/img/${m.key}.jpg"><source src="training/media/${m.key}.mp4" type="video/mp4"><track kind="subtitles" src="${TRAINING_SUBS[m.key]}" srclang="en" label="English" default></video>
-        <div class="tr-vidmeta"><span>Narrated walkthrough (English)</span><span>${m.dur}</span></div>
+        <video controls preload="metadata" poster="training/img/${m.key}.jpg"><source src="training/media/${m.key}.mp4" type="video/mp4"></video>
+        <div class="tr-vidmeta"><span>Narrated walkthrough (English, with subtitles)</span><span>${m.dur}</span></div>
       </div>
       ${warn}
     </div>`;
