@@ -39,6 +39,7 @@
 
   var css=
   '#wx23c{--ink:#12263a;--blue:#275AAA;--bd:#d9e2ee;--sf:#f6f9fd;--mut:#5b6b7e;--ok:#1f8a5b;font:400 14px/1.5 '+F+';color:var(--ink);max-width:1280px;width:100%!important;flex:1 1 100%;align-self:stretch;margin:0 auto;padding:4px 0 40px}'+
+  '.content:has(#wx23c){max-width:1320px!important}'+
   '#wx23c *{box-sizing:border-box}'+
   '#wx23c h1,#wx23c h2,#wx23c h3{font-family:'+H+';color:var(--ink);margin:0}'+
   '#wx23c .hd{display:flex;align-items:center;gap:28px;padding:28px 32px;border-radius:20px;background:linear-gradient(135deg,#0d2f4f,#123f6b 60%,#1a5a8f);color:#fff;flex-wrap:wrap}'+
@@ -246,6 +247,7 @@
     kids.forEach(function(k){ if(k!==root && k!==S.keep) k.style.display='none'; });
     if(S.keep && S.keep.parentNode===c) c.removeChild(S.keep);
     if(root.parentNode!==c) c.insertBefore(root,c.firstChild);
+    c.style.maxWidth='1320px';
     var tr=ls('weai_training_track','recruiters'); S.track=(tr==='technical'&&isAdm())?'technical':'recruiters'; if(!isAdm()) S.track='recruiters';
     render(root);
   }
