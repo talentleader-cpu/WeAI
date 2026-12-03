@@ -18,7 +18,13 @@
   'html.wx4-night #login .card span:empty{background:rgba(120,160,225,.22)!important}'+
   'html.wx4-night #login .card label{color:#c7d6ee!important}'+
   'html.wx4-night #login .card .slogan{color:#7db7f2!important}'+
-  'html.wx4-night #login .card a,html.wx4-night #login .card [id*="forgot"]{color:#8aa4cc!important}';
+  'html.wx4-night #login .card a,html.wx4-night #login .card [id*="forgot"]{color:#8aa4cc!important}'+
+  /* Solo Google: se oculta correo/contrasena/Sign in/Forgot password */
+  '#login .card>label,#login .card>#email,#login .card>#password,#login .card>#loginBtn,#login .card>#loginErr,#login .card>#forgotLink{display:none!important}'+
+  '#login .card div:has(>#googleLoginBtn)>div:first-child{display:none!important}'+
+  '#login .card #googleLoginBtn{padding-top:13px!important;padding-bottom:13px!important;font-size:15px!important}'+
+  '#login .card .wx17-note{margin:14px 0 18px;text-align:center;font:500 13.5px "Instrument Sans",system-ui,sans-serif;color:#5a6b78}'+
+  'html.wx4-night #login .card .wx17-note{color:#9fb3d1}';
   var st=document.createElement('style'); st.id='wx17-css'; st.textContent=css; document.head.appendChild(st);
   var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
   var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
@@ -36,6 +42,8 @@
     sw.querySelector('.d').onclick=function(){ set(false); };
     sw.querySelector('.n').onclick=function(){ set(true); };
     l.insertBefore(sw,l.firstChild); sync();
+    var sl=l.querySelector('.card .slogan');
+    if(sl&&!l.querySelector('.wx17-note')){ var n=document.createElement('p'); n.className='wx17-note'; n.textContent='Sign in with your Wexpand Google account.'; sl.parentNode.insertBefore(n,sl.nextSibling); }
   }
   build();
   new MutationObserver(function(){ build(); sync(); }).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
