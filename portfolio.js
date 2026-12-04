@@ -39,6 +39,15 @@
     var div = document.createElement('div');
     div.className = 'pwdoc wx-portfolio-row';
     div.innerHTML = html;
+
+    var bar=document.createElement('span'); bar.style.cssText='display:inline-flex;gap:8px;flex-wrap:wrap;margin-left:8px';
+    function say(m){ try{ if(typeof T==='function') T(m); else console.log(m); }catch(e){} }
+    async function savePf(patch){ patch.portfolio_submitted_at=new Date().toISOString(); var u=await sb.from('applications').update(patch).eq('id',a.id); if(u.error) throw u.error; }
+    var bl=document.createElement('button'); bl.type='button'; bl.className='btn-ghost'; bl.textContent=link?'Change link':'Add link';
+    bl.onclick=async function(){ var v=window.prompt('Portfolio link (https://...)',link||''); if(v===null) return; v=safeUrl(v); if(!v){ say('Enter a valid link'); return; } try{ await savePf({portfolio_url:v}); say('Portfolio link saved'); addRow(a); }catch(e){ say('Error: '+(e.message||e)); } };
+    var bf=document.createElement('button'); bf.type='button'; bf.className='btn-ghost'; bf.textContent=file?'Replace file':'Upload file';
+    bf.onclick=function(){ var inp=document.createElement('input'); inp.type='file'; inp.onchange=async function(){ var f=inp.files&&inp.files[0]; if(!f) return; if(f.size>50*1024*1024){ say('Max 50 MB'); return; } try{ bf.textContent='Uploading...'; var nm=f.name.replace(/[^A-Za-z0-9._-]+/g,'_'); var path=a.id+'/portfolio-'+Date.now()+'-'+nm; var up=await sb.storage.from('assessment-docs').upload(path,f,{contentType:f.type||'application/octet-stream'}); if(up.error) throw up.error; var pu=sb.storage.from('assessment-docs').getPublicUrl(path).data.publicUrl; await savePf({portfolio_file_url:pu,portfolio_file_name:f.name}); say('Portfolio uploaded'); addRow(a); }catch(e){ bf.textContent='Upload file'; say('Error: '+(e.message||e)); } }; inp.click(); };
+    bar.appendChild(bl); bar.appendChild(bf); div.appendChild(bar);
     box.appendChild(div);
   }
 
