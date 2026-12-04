@@ -149,7 +149,7 @@ function paintDocsRow(a){
   row.appendChild(holder);
   function draw(){
     var st=STATUS[a.id];
-    holder.innerHTML=badgeHtml(st)+(mine?'<button class="btn-ghost" onclick="wxCvEdit(\''+E(a.id)+'\')">'+(st&&st.status==='reviewed'?'Ver / editar':'Editar y revisar')+'</button>':'');
+    holder.innerHTML=(a.wexpand_cv_source==='uploaded'?'':badgeHtml(st))+(mine?'<button class="btn-ghost" onclick="wxCvEdit(\''+E(a.id)+'\')">'+(st&&st.status==='reviewed'?'Ver / editar':'Editar y revisar')+'</button>':'');
   }
   if(a.id in STATUS) draw(); else { draw(); loadStatuses([a.id]).then(function(){ draw(); }); }
 }
