@@ -80,7 +80,7 @@
       else if(/^video\//.test(ty))el2='<video data-wxm="'+pa+'" controls preload="metadata" style="display:block;max-width:260px;border-radius:10px"></video>';
       else if(/^audio\//.test(ty))el2='<audio data-wxm="'+pa+'" controls preload="none" style="display:block;max-width:240px"></audio>';
       else el2='<a data-wxm="'+pa+'" target="_blank" rel="noopener" style="font-weight:600">Open file '+e(md.name||'')+'</a>';
-      body=el2+(cap&&m.raw.type!=='sticker'?'<div style="margin-top:6px">'+linkify(cap)+'</div>':'');
+      body=el2+'<div style="margin-top:4px"><a data-wxm="'+pa+'" data-wxdl="'+e(md.name||String(md.path).split('/').pop())+'" target="_blank" rel="noopener" style="font-size:11.5px;font-weight:600">Download</a></div>'+(cap&&m.raw.type!=='sticker'?'<div style="margin-top:6px">'+linkify(cap)+'</div>':'');
     }
     if(m.raw&&m.raw.type==='reaction')body='<span style="font-size:26px;line-height:1">'+e(String(m.body||'').replace('[reaction] ',''))+'</span> <span style="font-size:11px;color:#6b8296">reacted</span>';
     return '<div style="display:flex;justify-content:'+(out?'flex-end':'flex-start')+';margin:4px 0"><div style="max-width:78%;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.4;white-space:pre-wrap;word-break:break-word;background:'+(out?'#dcf3e4':'#eef1f4')+(m.status==='failed'?';border:1px solid #d9534f':'')+'">'+body
