@@ -129,6 +129,52 @@ function wxAttach(){
   host.appendChild(w);
   const inp=w.querySelector('#waFile'),nm=w.querySelector('#waAttName'),x=w.querySelector('#waAttX'),er=$('#waErr');
   w.querySelector('#waAtt').onclick=()=>inp.click();
+  /* wa-voice-recorder v1: botón para grabar nota de voz (se convierte a MP3/M4A/OGG compatibles con WhatsApp) */
+  (function(){
+    const att=w.querySelector('#waAtt'); if(!att||!navigator.mediaDevices||!window.MediaRecorder) return;
+    const rb=document.createElement('button'); rb.type='button'; rb.id='waRec'; rb.style.cssText=att.style.cssText; rb.textContent='\u{1F399} Record voice';
+    att.insertAdjacentElement('afterend',rb);
+    let mr=null,chunks=[],stream=null,tick=null,t0=0,prev=null;
+    const label=()=>{const s=Math.floor((Date.now()-t0)/1000);rb.textContent='\u23F9 Stop \u00B7 '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+    const clearPrev=()=>{if(prev){try{URL.revokeObjectURL(prev.src);}catch(_){} prev.remove(); prev=null;}};
+    x.addEventListener('click',clearPrev);
+    const loadLame=()=>new Promise((ok,ko)=>{ if(window.lamejs) return ok(); const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js'; s.onload=ok; s.onerror=()=>ko(new Error('lame')); document.head.appendChild(s); });
+    async function toMp3(blob){
+      await loadLame();
+      const ac=new (window.AudioContext||window.webkitAudioContext)();
+      const buf=await ac.decodeAudioData(await blob.arrayBuffer()); ac.close&&ac.close();
+      const ch=buf.getChannelData(0), sr=buf.sampleRate, pcm=new Int16Array(ch.length);
+      for(let i=0;i<ch.length;i++){const s=Math.max(-1,Math.min(1,ch[i]));pcm[i]=s<0?s*32768:s*32767;}
+      const enc=new lamejs.Mp3Encoder(1,sr,96), out=[]; const bs=1152;
+      for(let i=0;i<pcm.length;i+=bs){const b=enc.encodeBuffer(pcm.subarray(i,i+bs)); if(b.length) out.push(new Uint8Array(b));}
+      const e=enc.flush(); if(e.length) out.push(new Uint8Array(e));
+      return new Blob(out,{type:'audio/mpeg'});
+    }
+    rb.onclick=async()=>{
+      if(mr&&mr.state==='recording'){mr.stop();return;}
+      try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){er.textContent='No microphone access. Allow the microphone for this site in your browser.';return;}
+      const mt=['audio/mp4','audio/ogg;codecs=opus','audio/webm;codecs=opus','audio/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+      chunks=[]; mr=new MediaRecorder(stream,mt?{mimeType:mt}:{});
+      mr.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data);};
+      mr.onstop=async()=>{
+        clearInterval(tick); stream.getTracks().forEach(t=>t.stop()); rb.textContent='\u{1F399} Record voice'; rb.disabled=true; er.textContent='Preparing audio...';
+        try{
+          const raw=new Blob(chunks,{type:mr.mimeType||'audio/webm'}); const base=(mr.mimeType||'').toLowerCase(); let f;
+          const stamp=new Date().toISOString().replace(/[-:T]/g,'').slice(0,12);
+          if(base.indexOf('audio/mp4')===0) f=new File([raw],'voice-'+stamp+'.m4a',{type:'audio/mp4'});
+          else if(base.indexOf('audio/ogg')===0) f=new File([raw],'voice-'+stamp+'.ogg',{type:'audio/ogg'});
+          else f=new File([await toMp3(raw)],'voice-'+stamp+'.mp3',{type:'audio/mpeg'});
+          if(f.size<2000){er.textContent='The recording is empty. Try again.';return;}
+          const ty=wxMediaType(f); if(ty.err){er.textContent=ty.err;return;} if(f.size>ty.max){er.textContent='Recording too large (max '+ty.lbl+').';return;}
+          er.textContent=''; window.__waFile=f; inp.value='';
+          nm.textContent=f.name+' ('+ty.t+', '+Math.max(1,Math.round(f.size/1024))+' KB)'; x.hidden=false;
+          clearPrev(); prev=document.createElement('audio'); prev.controls=true; prev.src=URL.createObjectURL(f); prev.style.cssText='height:32px;max-width:100%;margin-top:6px;display:block'; nm.insertAdjacentElement('afterend',prev);
+        }catch(e){er.textContent='Could not prepare the audio: '+(e&&e.message||e);}
+        finally{rb.disabled=false;}
+      };
+      mr.start(); t0=Date.now(); label(); tick=setInterval(label,500);
+    };
+  })();
   x.onclick=()=>{window.__waFile=null;inp.value='';nm.textContent='';x.hidden=true;};
   inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const ty=wxMediaType(f);
     if(ty.err){er.textContent=ty.err;inp.value='';return;}
