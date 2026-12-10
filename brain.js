@@ -71,7 +71,7 @@ function openBrain(opts){
   }
   function bars(list,lab,val,col,extra){const mx=Math.max(1,...list.map(val));return list.map(x=>'<div class="r"><span title="'+brainEsc(lab(x))+'">'+(col?'<i class="c" style="background:'+col(x)+'"></i>':'')+brainEsc(lab(x))+'</span><span class="bb" style="width:'+Math.max(4,Math.round(90*val(x)/mx))+'px'+(col?';background:'+col(x):'')+'"></span><span class="n">'+val(x)+'</span>'+(extra?extra(x):'')+'</div>').join('');}
   function chips(o){return Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<span class="ch">'+brainEsc(k)+' · '+v+'</span>').join('');}
-  function renderSkills(k,at){const el=ov.querySelector('#brSk');if(!el)return;
+  function renderSkills(k,at,rec){let el=ov.querySelector(rec?'#brSkR':'#brSk');if(!el&&rec){const b0=ov.querySelector('#brSk');if(!b0)return;el=document.createElement('div');el.id='brSkR';el.className=b0.className;b0.after(el);}if(!el)return;
     const pct=k.menciones_tecnicas?Math.round(100*(k.categorias||[]).reduce((s,c)=>s+(c.demostradas||0),0)/k.menciones_tecnicas):0;
     el.innerHTML='<h3>Skills del simulador</h3><div class="m">Agente de skills · taxonomía anónima'+(at?(brainAgo(at)==='now'?' · recién sincronizado':' · sincronizado hace '+brainAgo(at)):'')+'</div>'+
       '<div class="kp"><div><b>'+(k.perfiles||0)+'</b>perfiles</div><div><b>'+(k.menciones_tecnicas||0)+'</b>skills técnicas</div><div><b>'+(k.dataset||0)+'</b>ejemplos dataset</div></div>'+
@@ -81,7 +81,9 @@ function openBrain(opts){
       '<h4>Habilidades blandas (nivel promedio 1–5)</h4>'+bars((k.blandas||[]).slice(0,10),b=>b.nombre,b=>b.menciones,null,b=>'<span class="n" style="width:26px;color:#8fb3d1">'+(b.nivel!=null?b.nivel:'—')+'</span>')+
       '<h4>Brechas más frecuentes</h4>'+bars((k.brechas||[]).slice(0,10),b=>b.nombre+(b.tipo?' ('+b.tipo+')':''),b=>b.menciones)+
       '<h4>Seniority</h4>'+chips(k.seniority)+'<h4>Áreas</h4>'+chips(k.areas);
-    el.style.display=S.view==='sim'?'block':'none';}
+    if(rec){let h=el.innerHTML;h=h.replace('Skills del simulador','Skills del banco de candidatos').replace(/Agente de skills · taxonomía anónima[^<]*/,(k.dataset||0)+' candidatos en WeAI · skills categorizadas').replace('perfiles</div>','candidatos con skills</div>').replace('ejemplos dataset','candidatos en total').replace(/<span class="n" title="Nivel promedio 1–5"[^>]*>[^<]*<\/span>/g,'').replace(/<span class="n" style="width:26px;color:#8fb3d1">[^<]*<\/span>/g,'').replace('(nivel promedio 1–5)','(menciones)').replace(/<div class="m">\d+% de las skills[^<]*<\/div>/,'<div class="m">Seniority por años totales de experiencia: Junior 0–2 · Semi 2–5 · Senior 5–10 · Lead 10+</div>').replace(/<h4>Brechas más frecuentes<\/h4>.*?(?=<h4>Seniority)/,'');el.innerHTML=h;}
+    el.style.display=(rec?S.view==='recruiting':S.view==='sim')?'block':'none';}
+  let recT=0;async function brainRecLoad(){try{if(S.recSk&&Date.now()-recT<300000){renderSkills(S.recSk,null,true);return;}recT=Date.now();const r=await sb.rpc('brain_recruiting_skills');if(r&&r.data){S.recSk=r.data;renderSkills(r.data,null,true);}}catch(e){}}
   function visible(n){return S.view==='all'||n.type==='core'||n.group===S.view||(S.view==='lab'&&n.type==='hub')||(S.view==='lab'&&n.type==='agent');}
   function addEvent(ev,animate){
     const k=ev.agent_key;if(!BRAIN_COL[k]||!S.nodes.has('ag:'+k))return;const col=BRAIN_COL[k];
@@ -169,7 +171,7 @@ function openBrain(opts){
   S.amb=setInterval(()=>{ambient();if(Math.random()<0.5)ambient();},500);
   S.timer=setInterval(poll,8000);poll().catch(()=>{live.textContent='no connection';});
   function hit(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=14;S.nodes.forEach(n=>{if(!visible(n))return;const d=Math.hypot(n.x-x,n.y-y)-n.r;if(d<bd){bd=d;best=n;}});return {best,x,y};}
-  function setView(v){S.view=v;const sk=ov.querySelector('#brSk');if(sk)sk.style.display=(v==='sim'&&S.skills)?'block':'none';ov.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));}
+  function setView(v){S.view=v;const sk=ov.querySelector('#brSk');if(sk)sk.style.display=(v==='sim'&&S.skills)?'block':'none';const sr=ov.querySelector('#brSkR');if(sr)sr.style.display=v==='recruiting'?'block':'none';if(v==='recruiting')brainRecLoad();ov.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));}
   ov.querySelectorAll('.views button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
   cv.addEventListener('click',e=>{const {best}=hit(e);if(best&&best.type==='hub')setView(S.view===best.hub?'all':best.hub);else if(best&&best.type==='core')setView('all');});
   cv.addEventListener('mousemove',e=>{const {best,x,y}=hit(e);S.hover=best;cv.style.cursor=best&&(best.type==='hub'||best.type==='core')?'pointer':'default';
