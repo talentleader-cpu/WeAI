@@ -251,3 +251,30 @@ function paintComposer(){window.__waFile=null;
     }catch(x){}
   },true);
 })();
+
+/* wx24: filtro de seniority (años totales de experiencia) en Candidatos */
+(function(){
+  if(window.__wx24)return;window.__wx24=1;
+  var R={junior:[0,2],semi:[2,5],senior:[5,10],lead:[10,null]};
+  function wrap(){
+    if(typeof sb==='undefined'||!sb.rpc||sb.rpc.__wx)return;
+    var o=sb.rpc.bind(sb);
+    var f=function(n,a){
+      if(window.__wxSen&&(n==='search_candidates_v2'||n==='search_candidates')){
+        var r=R[window.__wxSen];a=Object.assign({p_position:null},a||{},{p_min_years:r[0],p_max_years:r[1]});n='search_candidates_v3';
+      }
+      return o(n,a);
+    };
+    f.__wx=1;sb.rpc=f;
+  }
+  function inject(){
+    wrap();
+    var p=document.getElementById('acPosSel');
+    if(!p||document.getElementById('wxSen'))return;
+    var s=document.createElement('select');s.id='wxSen';s.className=p.className;s.style.cssText=p.style.cssText;s.style.marginLeft='8px';
+    s.innerHTML='<option value="">Any seniority</option><option value="junior">Junior · 0–2 yrs</option><option value="semi">Semi-senior · 2–5 yrs</option><option value="senior">Senior · 5–10 yrs</option><option value="lead">Lead · 10+ yrs</option>';
+    s.onchange=function(){window.__wxSen=s.value||null;try{acPage=0;acLoad();}catch(e){}};
+    p.insertAdjacentElement('afterend',s);
+  }
+  setInterval(inject,1500);
+})();
