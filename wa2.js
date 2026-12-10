@@ -278,3 +278,32 @@ function paintComposer(){window.__waFile=null;
   }
   setInterval(inject,1500);
 })();
+
+/* wx25: chats anteriores (archivo de casos atendidos) */
+(function(){
+  if(window.__wx25)return;window.__wx25=1;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function bar(box){
+    if(box.querySelector('#wxPrev'))return;
+    var d=document.createElement('div');d.id='wxPrev';d.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px';
+    d.innerHTML='<button id="wxMove" style="padding:5px 9px;border:1px solid #cfe0ec;background:#f4f9fc;border-radius:8px;cursor:pointer;font-size:12px">Mover a chats anteriores</button><button id="wxShow" style="padding:5px 9px;border:1px solid #cfe0ec;background:#fff;border-radius:8px;cursor:pointer;font-size:12px">Ver chats anteriores</button><div id="wxPrevList" style="width:100%;display:none"></div>';
+    box.insertBefore(d,box.firstChild);
+    d.querySelector('#wxMove').onclick=async function(){
+      var ids=[].map.call(box.querySelectorAll('[data-done]'),function(e){return e.getAttribute('data-done');});
+      ids=ids.filter(function(x,i){return x&&ids.indexOf(x)===i;});
+      if(!ids.length){alert('No hay casos visibles.');return;}
+      if(!confirm('¿Mover '+ids.length+' casos visibles a chats anteriores? Podrás verlos en "Ver chats anteriores".'))return;
+      for(var i=0;i<ids.length;i++){try{await sb.rpc('wa_resolve_human',{p_id:ids[i]});}catch(e){}}
+      box.style.display='none';
+    };
+    d.querySelector('#wxShow').onclick=async function(){
+      var l=d.querySelector('#wxPrevList');
+      if(l.style.display==='block'){l.style.display='none';return;}
+      l.style.display='block';l.innerHTML='Cargando…';
+      var r=await sb.from('wa_handoff_done').select('*').order('human_resolved_at',{ascending:false}).limit(100);
+      var rows=r.data||[];
+      l.innerHTML=rows.length?rows.map(function(x){return '<div style="border-top:1px solid #e4ecf2;padding:6px 0"><b>'+esc(x.full_name||x.phone||'Sin identificar')+'</b> <span style="color:#6b8294">· '+esc(x.position_title||'')+' · atendido '+esc(String(x.human_resolved_at||'').slice(0,10))+'</span><div style="color:#41596b">'+esc((x.mensaje_candidato||'').slice(0,140))+'</div></div>';}).join(''):'<div style="color:#6b8294">Aún no hay chats anteriores.</div>';
+    };
+  }
+  setInterval(function(){var b=document.getElementById('waHandBox');if(b&&b.style.display!=='none')bar(b);},1000);
+})();
