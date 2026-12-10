@@ -307,3 +307,24 @@ function paintComposer(){window.__waFile=null;
   }
   setInterval(function(){var b=document.getElementById('waHandBox');if(b&&b.style.display!=='none')bar(b);},1000);
 })();
+
+/* wx26: boton Llamar por WhatsApp en la lista por atender */
+(function(){
+  if(window.__wx26)return;window.__wx26=1;
+  var phones={},loadedAt=0;
+  async function loadPhones(){
+    if(Date.now()-loadedAt<60000)return;loadedAt=Date.now();
+    try{var r=await sb.from('wa_handoff_queue').select('id,phone').limit(400);(r.data||[]).forEach(function(x){phones[x.id]=x.phone;});}catch(e){}
+  }
+  function mxNum(p){var d=String(p||'').replace(/\D/g,'');if(d.length===10)return '52'+d;if(/^521\d{10}$/.test(d))return '52'+d.slice(-10);return d;}
+  setInterval(async function(){
+    var b=document.getElementById('waHandBox');if(!b||b.style.display==='none')return;
+    await loadPhones();
+    [].forEach.call(b.querySelectorAll('[data-done]'),function(btn){
+      if(btn.parentNode.querySelector('.wxCall'))return;
+      var ph=phones[btn.getAttribute('data-done')];if(!ph)return;
+      var a=document.createElement('a');a.className='wxCall';a.href='https://wa.me/'+mxNum(ph);a.target='_blank';a.rel='noopener';a.textContent='Llamar / abrir WhatsApp';a.title='Abre el chat en tu WhatsApp; toca el icono de llamada';a.style.cssText='margin-left:6px;font-size:12px;padding:3px 8px;border:1px solid #cdebd8;background:#f2fbf5;color:#1c7a3d;border-radius:8px;text-decoration:none;white-space:nowrap';
+      btn.insertAdjacentElement('afterend',a);
+    });
+  },1200);
+})();
