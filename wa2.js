@@ -310,7 +310,7 @@ function paintComposer(){window.__waFile=null;
 
 /* wx26: boton Llamar por WhatsApp en la lista por atender */
 (function(){
-  if(window.__wx26)return;window.__wx26=1;
+  if(window.__wx26)return;window.__wx26=1; return; /* desactivado: sin WhatsApp Web, llamadas dentro de WeAI pendientes */
   var phones={},loadedAt=0;
   async function loadPhones(){
     if(Date.now()-loadedAt<60000)return;loadedAt=Date.now();
