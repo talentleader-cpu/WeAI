@@ -43,13 +43,13 @@
   }
   function sugg(r){ if(r.candidate_id||!(r.suggest_name||r.suggest_position||r.suggest_candidate_name)) return ''; var p=[]; if(r.suggest_name) p.push('nombre: '+r.suggest_name); if(r.suggest_position) p.push('posición: '+r.suggest_position); if(r.suggest_candidate_name) p.push('candidato en WeAI: '+r.suggest_candidate_name); return '<div style="margin:4px 0;padding:6px 8px;background:#f3f8fc;border-radius:8px;color:#33414d;font-size:12px"><b>Posible</b> · '+e(p.join(' · '))+(r.suggest_candidate_id?' <button data-link="'+e(r.id)+'" style="margin-left:6px;padding:2px 10px;border:1px solid #0b6bcb;color:#0b6bcb;background:#fff;border-radius:999px;font-size:11.5px;cursor:pointer">Enlazar</button>':'')+'</div>'; }
 function paintBox(){
-    if(!box){box=document.createElement('div');box.id='waHandBox';box.style.cssText='position:fixed;right:22px;bottom:94px;z-index:9998;width:min(420px,calc(100vw - 32px));max-height:60vh;overflow:auto;background:#fff;border:1px solid #e4ecf2;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;font-size:13px;color:#0f2233';document.body.appendChild(box);
+    if(!box){box=document.createElement('div');box.id='waHandBox';box.style.cssText='position:fixed;right:22px;bottom:94px;z-index:9998;width:min(440px,calc(100vw - 32px));max-height:72vh;overflow:auto;background:#fff;border:1px solid #e4ecf2;border-radius:16px;box-shadow:0 12px 40px rgba(15,34,51,.28);padding:10px;font-size:13px;color:#0f2233';document.body.appendChild(box);
       box.onclick=function(ev){var t=ev.target;var lid=t.getAttribute&&t.getAttribute('data-link'); if(lid){var lr=rows.find(function(x){return x.id===lid;}); if(lr&&confirm('¿Enlazar este número con '+(lr.suggest_candidate_name||'el candidato sugerido')+'?')){sb.rpc('wa_link_suggestion',{p_phone_key:String(lr.phone||'').replace(/\D/g,'').slice(-10),p_candidate_id:lr.suggest_candidate_id,p_application_id:lr.suggest_application_id}).then(function(){load();box.style.display='none';});} return;} var did=t.getAttribute&&t.getAttribute('data-done');var oid=t.getAttribute&&t.getAttribute('data-open');
         if(did){sb.rpc('wa_resolve_human',{p_id:did}).then(function(){load();});}
         if(oid){var r=rows.find(function(x){return x.id===oid;});if(r){box.style.display='none';open(r.candidate_id,r.full_name,r.phone,String(r.full_name||'').trim().split(/\s+/)[0]||'',r.application_id);}}
       };}
     box.style.display='block';
-    var fq0=document.getElementById('waQ'),hadF=!!fq0&&document.activeElement===fq0; var nrm=function(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}; var rcs={}; rows.forEach(function(r){if(r.recruiter_name)rcs[r.recruiter_name]=1;}); var vis=rows.filter(function(r){ if(sr==='__none'){if(r.recruiter_name)return false;} else if(sr&&r.recruiter_name!==sr)return false; if(!sq)return true; var h=nrm([r.full_name,r.phone,r.mensaje_candidato,r.position_title,r.recruiter_name,r.intent].join(' ')); var d=String(r.phone||'').replace(/\D/g,''); return nrm(sq).split(/\s+/).filter(Boolean).every(function(w){var wd=w.replace(/\D/g,''); return h.indexOf(w)>=0||(wd.length>2&&d.indexOf(wd)>=0);}); }); box.innerHTML='<div style="font-weight:700;margin-bottom:8px">Mensajes de WhatsApp que necesitan a una persona</div><div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap"><input id="waQ" type="search" placeholder="Buscar nombre, teléfono, posición, mensaje…" value="'+e(sq)+'" style="flex:1 1 180px;min-width:0;padding:6px 10px;border:1px solid #cfd9e2;border-radius:8px;font:inherit"><select id="waR" style="padding:6px 8px;border:1px solid #cfd9e2;border-radius:8px;font:inherit;background:#fff"><option value="">Todos los reclutadores</option>'+Object.keys(rcs).sort().map(function(nm){return '<option value="'+e(nm)+'"'+(sr===nm?' selected':'')+'>'+e(nm)+'</option>';}).join('')+'<option value="__none"'+(sr==='__none'?' selected':'')+'>Sin reclutador</option></select></div><div style="color:#8a97a3;font-size:11.5px;margin-bottom:4px">'+vis.length+' de '+rows.length+'</div>'+(vis.length?vis.map(function(r){var why=r.security_flag?'Posible intento de manipulación':(r.intent||'otro');return '<div style="border-top:1px solid #eef2f6;padding:8px 0"><div><b>'+e(r.full_name||'Sin identificar')+'</b> · '+e(r.phone||'')+'</div><div style="color:#33414d;margin:4px 0">'+e(r.mensaje_candidato||'(sin texto)')+'</div><div style="color:#8a97a3;font-size:11.5px">'+e(why)+(r.position_title?' · '+e(r.position_title):'')+(r.recruiter_name?' · '+e(r.recruiter_name):'')+' · '+e(String(r.created_at||'').slice(0,16).replace('T',' '))+'</div>'+sugg(r)+'<div style="margin-top:6px;display:flex;gap:6px">'+(r.candidate_id?'<button data-open="'+e(r.id)+'" style="padding:3px 10px;border:1px solid #1f8a4c;color:#1f8a4c;background:#fff;border-radius:999px;font-size:12px;cursor:pointer">Abrir chat</button>':'')+'<button data-done="'+e(r.id)+'" style="padding:3px 10px;border:1px solid #8a97a3;color:#33414d;background:#fff;border-radius:999px;font-size:12px;cursor:pointer">Atendido</button></div></div>';}).join(''):'Nada pendiente.'); var q2=document.getElementById('waQ'),r2=document.getElementById('waR'); if(q2){q2.oninput=function(){sq=q2.value;paintBox();}; if(hadF){q2.focus();q2.setSelectionRange(q2.value.length,q2.value.length);}} if(r2)r2.onchange=function(){sr=r2.value;paintBox();};
+    var fq0=document.getElementById('waQ'),hadF=!!fq0&&document.activeElement===fq0; var nrm=function(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}; var rcs={}; rows.forEach(function(r){if(r.recruiter_name)rcs[r.recruiter_name]=1;}); var vis=rows.filter(function(r){ if(sr==='__none'){if(r.recruiter_name)return false;} else if(sr&&r.recruiter_name!==sr)return false; if(!sq)return true; var h=nrm([r.full_name,r.phone,r.mensaje_candidato,r.position_title,r.recruiter_name,r.intent].join(' ')); var d=String(r.phone||'').replace(/\D/g,''); return nrm(sq).split(/\s+/).filter(Boolean).every(function(w){var wd=w.replace(/\D/g,''); return h.indexOf(w)>=0||(wd.length>2&&d.indexOf(wd)>=0);}); }); box.innerHTML='<div id="wxHdr" style="position:sticky;top:-10px;z-index:3;margin:-10px -10px 10px;padding:14px 16px 12px;background:linear-gradient(135deg,#12395b,#1f56a6)!important;color:#fff!important;border-radius:16px 16px 0 0"><div style="display:flex;align-items:center;gap:10px"><div style="font-weight:700;font-size:15px;line-height:1.25;color:#fff!important">Mensajes de WhatsApp que necesitan a una persona</div><span style="margin-left:auto;flex:none;background:rgba(255,255,255,.2);color:#fff;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700">'+rows.length+'</span></div>'+(window.__wxBarHtml?window.__wxBarHtml():'')+'</div><div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap"><input id="waQ" type="search" placeholder="Buscar nombre, teléfono, posición, mensaje…" value="'+e(sq)+'" style="flex:1 1 180px;min-width:0;padding:9px 12px;border:1px solid #dbe5ee;background:#f6f9fc;border-radius:10px;font:inherit;font-size:13px"><select id="waR" style="padding:9px 10px;border:1px solid #dbe5ee;background:#f6f9fc;border-radius:10px;font:inherit;font-size:13px"><option value="">Todos los reclutadores</option>'+Object.keys(rcs).sort().map(function(nm){return '<option value="'+e(nm)+'"'+(sr===nm?' selected':'')+'>'+e(nm)+'</option>';}).join('')+'<option value="__none"'+(sr==='__none'?' selected':'')+'>Sin reclutador</option></select></div><div style="color:#8a97a3;font-size:11.5px;margin-bottom:4px">'+vis.length+' de '+rows.length+'</div>'+(window.__wxPrevBox?window.__wxPrevBox():'')+(vis.length?vis.map(function(r){return window.__wxRow(r,sugg);}).join(''):'<div style="text-align:center;color:#6b8294;padding:28px 0">Nada pendiente.</div>'); var q2=document.getElementById('waQ'),r2=document.getElementById('waR'); if(q2){q2.oninput=function(){sq=q2.value;paintBox();}; if(hadF){q2.focus();q2.setSelectionRange(q2.value.length,q2.value.length);}} if(r2)r2.onchange=function(){sr=r2.value;paintBox();};
   }
   function load(){try{sb.from('wa_handoff_queue').select('*').order('created_at',{ascending:false}).limit(300).then(function(r){rows=(r&&r.data)||[];paintBtn();},function(){});}catch(x){}}
   setTimeout(load,3000);setInterval(load,120000);
@@ -285,33 +285,48 @@ function paintComposer(){window.__waFile=null;
   setInterval(inject,1500);
 })();
 
-/* wx25: chats anteriores (archivo de casos atendidos) */
+/* wx25: chats anteriores (archivo de casos atendidos) + diseno de tarjetas del panel "por atender" (v2) */
 (function(){
   if(window.__wx25)return;window.__wx25=1;
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function bar(box){
-    if(box.querySelector('#wxPrev'))return;
-    var d=document.createElement('div');d.id='wxPrev';d.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px';
-    d.innerHTML='<button id="wxMove" style="padding:5px 9px;border:1px solid #cfe0ec;background:#f4f9fc;border-radius:8px;cursor:pointer;font-size:12px">Mover a chats anteriores</button><button id="wxShow" style="padding:5px 9px;border:1px solid #cfe0ec;background:#fff;border-radius:8px;cursor:pointer;font-size:12px">Ver chats anteriores</button><div id="wxPrevList" style="width:100%;display:none"></div>';
-    box.insertBefore(d,box.firstChild);
-    d.querySelector('#wxMove').onclick=async function(){
+  function chip(t,k){var m={gray:['#eef2f6','#41596b'],blue:['#e6f0fb','#0b5cad'],red:['#fde8e8','#b42318']}[k||'gray'];return '<span style="display:inline-block;max-width:100%;padding:2px 9px;border-radius:999px;background:'+m[0]+';color:'+m[1]+';font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top">'+esc(t)+'</span>';}
+  window.__wxRow=function(r,sugg){
+    var nm=r.full_name||'Sin identificar',ph=String(r.phone||'');
+    var ini=nm.replace(/[^A-Za-zÀ-ſ ]/g,'').trim().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0);}).join('').toUpperCase()||'#';
+    var hue=(parseInt(ph.replace(/\D/g,'').slice(-4)||'0',10)*47)%360;
+    var why=r.security_flag?'Posible intento de manipulación':(r.intent||'otro');
+    var when=String(r.created_at||'').slice(0,16).replace('T',' ');
+    var chips=chip(why,r.security_flag?'red':'gray')+(r.position_title?' '+chip(r.position_title,'blue'):'')+(r.recruiter_name?' '+chip(r.recruiter_name,'gray'):'');
+    return '<div style="margin:8px 0;padding:12px;border:1px solid #e6edf3;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(15,34,51,.05)">'
+    +'<div style="display:flex;align-items:center;gap:10px"><div style="flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:hsl('+hue+',60%,90%);color:hsl('+hue+',50%,28%)">'+esc(ini)+'</div><div style="min-width:0;flex:1"><div style="font-weight:700;font-size:14px;color:#0f2233;overflow-wrap:anywhere">'+esc(nm)+'</div><div style="font-size:12px;color:#6b8294">'+esc(ph)+'</div></div><div style="flex:none;font-size:11.5px;color:#8a97a3">'+esc(when)+'</div></div>'
+    +'<div style="margin:10px 0 8px;padding:9px 11px;background:#f3f6f9;border-radius:4px 12px 12px 12px;color:#1d2b38;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(r.mensaje_candidato||'(sin texto)')+'</div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:6px">'+chips+'</div>'
+    +sugg(r)
+    +'<div style="margin-top:10px;display:flex;gap:8px">'
+    +(r.candidate_id?'<button data-open="'+esc(r.id)+'" type="button" style="padding:7px 16px;border:1px solid #1f8a4c;background:#1f8a4c!important;color:#fff!important;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer">Abrir chat</button>':'')
+    +'<button data-done="'+esc(r.id)+'" type="button" style="padding:7px 16px;border:1px solid #cfd9e2;background:#fff;color:#33414d;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer">Atendido</button></div></div>';
+  };
+  var btnCss='padding:6px 12px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14)!important;color:#fff!important;border-radius:999px;cursor:pointer;font-size:12px;font-weight:600;line-height:1.2';
+  window.__wxBarHtml=function(){return '<div id="wxPrev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="wxMove" type="button" style="'+btnCss+'">Mover a chats anteriores</button><button id="wxShow" type="button" style="'+btnCss+'">Ver chats anteriores</button></div>';};
+  window.__wxPrevBox=function(){return '<div id="wxPrevList" style="display:'+(window.__wxPrevOpen?'block':'none')+';margin:6px 0 10px;padding:4px 12px;background:#f6f9fc;border:1px solid #e1eaf2;border-radius:12px">'+(window.__wxPrevHtml||'')+'</div>';};
+  function setList(h){window.__wxPrevHtml=h;var l=document.getElementById('wxPrevList');if(l){l.innerHTML=h;l.style.display=window.__wxPrevOpen?'block':'none';}}
+  document.addEventListener('click',async function(ev){
+    var t=ev.target&&ev.target.closest?ev.target.closest('#wxMove,#wxShow'):null;if(!t)return;
+    var box=document.getElementById('waHandBox');if(!box)return;
+    if(t.id==='wxMove'){
       var ids=[].map.call(box.querySelectorAll('[data-done]'),function(e){return e.getAttribute('data-done');});
       ids=ids.filter(function(x,i){return x&&ids.indexOf(x)===i;});
       if(!ids.length){alert('No hay casos visibles.');return;}
       if(!confirm('¿Mover '+ids.length+' casos visibles a chats anteriores? Podrás verlos en "Ver chats anteriores".'))return;
       for(var i=0;i<ids.length;i++){try{await sb.rpc('wa_resolve_human',{p_id:ids[i]});}catch(e){}}
-      box.style.display='none';
-    };
-    d.querySelector('#wxShow').onclick=async function(){
-      var l=d.querySelector('#wxPrevList');
-      if(l.style.display==='block'){l.style.display='none';return;}
-      l.style.display='block';l.innerHTML='Cargando…';
-      var r=await sb.from('wa_handoff_done').select('*').order('human_resolved_at',{ascending:false}).limit(100);
-      var rows=r.data||[];
-      l.innerHTML=rows.length?rows.map(function(x){return '<div style="border-top:1px solid #e4ecf2;padding:6px 0"><b>'+esc(x.full_name||x.phone||'Sin identificar')+'</b> <span style="color:#6b8294">· '+esc(x.position_title||'')+' · atendido '+esc(String(x.human_resolved_at||'').slice(0,10))+'</span><div style="color:#41596b">'+esc((x.mensaje_candidato||'').slice(0,140))+'</div></div>';}).join(''):'<div style="color:#6b8294">Aún no hay chats anteriores.</div>';
-    };
-  }
-  setInterval(function(){var b=document.getElementById('waHandBox');if(b&&b.style.display!=='none')bar(b);},1000);
+      box.style.display='none';return;
+    }
+    if(window.__wxPrevOpen){window.__wxPrevOpen=false;setList(window.__wxPrevHtml||'');return;}
+    window.__wxPrevOpen=true;setList('<div style="padding:8px 0;color:#6b8294">Cargando…</div>');
+    var r=await sb.from('wa_handoff_done').select('*').order('human_resolved_at',{ascending:false}).limit(100);
+    var rows=r.data||[];
+    setList(rows.length?rows.map(function(x){return '<div style="border-top:1px solid #e4ecf2;padding:8px 0"><b>'+esc(x.full_name||x.phone||'Sin identificar')+'</b> <span style="color:#6b8294">· '+esc(x.position_title||'')+' · atendido '+esc(String(x.human_resolved_at||'').slice(0,10))+'</span><div style="color:#41596b;font-size:12.5px">'+esc((x.mensaje_candidato||'').slice(0,140))+'</div></div>';}).join(''):'<div style="padding:8px 0;color:#6b8294">Aún no hay chats anteriores.</div>');
+  },true);
 })();
 
 /* wx26: boton Llamar por WhatsApp en la lista por atender */
