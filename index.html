@@ -5487,7 +5487,16 @@ async function ask(q){
   const typing=appendBub('WeAI is thinking…',false); typing.classList.add('typing');
   let ans;
   try{
-    const {data:llm,error:llmErr}=await sb.functions.invoke('assistant-chat',{body:{message:q, attachments:files, conversation_id:_assistantConvId}});
+    // Reintento automatico: "Failed to send a request to the Edge Function" es un fallo de red
+    // (se cayo el internet o la conexion se corto); se reintenta hasta 2 veces antes de mostrar error.
+    let llm,llmErr;
+    for(let attempt=0;attempt<3;attempt++){
+      ({data:llm,error:llmErr}=await sb.functions.invoke('assistant-chat',{body:{message:q, attachments:files, conversation_id:_assistantConvId}}));
+      const netFail=llmErr && (llmErr.name==='FunctionsFetchError' || /Failed to send a request/i.test(llmErr.message||''));
+      if(!netFail) break;
+      if(attempt<2){ typing.textContent='Connection lost, retrying…'; await new Promise(r=>setTimeout(r,attempt?4000:1500)); }
+    }
+    if(llmErr && (llmErr.name==='FunctionsFetchError' || /Failed to send a request/i.test(llmErr.message||''))) throw new Error('No connection to WeAI. Check your internet and send the message again.');
     if(llmErr) throw llmErr;
     if(!llm || !llm.ok) throw new Error((llm&&llm.message)||'no response');
     ans=llm.reply; if(llm.conversation_id) _assistantConvId=llm.conversation_id;
