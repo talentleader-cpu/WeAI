@@ -104,10 +104,23 @@ function paintBox(){
     const $=s=>ov.querySelector(s);
     $('#waX').onclick=()=>ov.remove();
     ov.addEventListener('click',ev=>{if(ev.target===ov)ov.remove();});
-    async function paintThread(){
+    function wxWinChip(lastIn){
+const hd=ov.querySelector('#waX');const tl=hd&&hd.parentNode&&hd.parentNode.firstElementChild;if(!tl)return;
+let w=ov.querySelector('#wxWin');if(!w){w=document.createElement('div');w.id='wxWin';w.style.cssText='margin-top:5px';tl.appendChild(w);}
+function paint(){
+const ms=lastIn?(new Date(lastIn.created_at).getTime()+24*3600*1000-Date.now()):-1;
+const base='display:inline-block;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:600;';
+if(ms>0){const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);const low=ms<3*3600000;
+w.innerHTML='<span style="'+base+(low?'background:#fff4e0;color:#9a5b00':'background:#e3f6ea;color:#14663a')+'">Ventana abierta · quedan '+h+' h '+m+' min</span>';}
+else{w.innerHTML='<span style="'+base+'background:#fde8e8;color:#b42318">Ventana cerrada · solo plantillas aprobadas</span>';}
+}
+paint();clearInterval(w.__t);w.__t=setInterval(function(){if(!document.body.contains(ov)){clearInterval(w.__t);return;}paint();},30000);
+}
+async function paintThread(){
       const msgs=await load(candId);cur.msgs=msgs;
       const lastIn=[...msgs].reverse().find(m=>m.direction==='in');
       cur.window=!!lastIn&&(Date.now()-new Date(lastIn.created_at).getTime()<24*3600*1000);
+wxWinChip(lastIn);
       $('#waThread').innerHTML=msgs.length?msgs.map(bubble).join(''):'<div class="muted" style="text-align:center;margin-top:30px;font-size:13px">No messages yet.</div>';
       $('#waThread').scrollTop=1e9;
       paintComposer();
